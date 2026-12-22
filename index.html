@@ -59,7 +59,7 @@
   }
   header h1 .pin{display:inline-block;transform:rotate(-4deg);color:var(--red);}
   .miracle{
-    background:linear-gradient(120deg,var(--red),var(--yellow) 45%,var(--green) 75%,var(--blue));
+    background:linear-gradient(120deg,#E8382C,#C96A00 42%,var(--green) 72%,#1F64D6);
     -webkit-background-clip:text;background-clip:text;color:transparent;
     padding:0 4px;
   }
@@ -542,6 +542,28 @@
   #spQ,#spO button,#spFb,#hgWord{font-family:'Noto Sans KR','Malgun Gothic',sans-serif!important;font-weight:700;}
   #spO button{font-size:30px!important;}
   button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[role=button]:focus-visible{outline:4px solid #1B5FD0;outline-offset:2px;}
+
+  /* ===== 첫 화면: TV·칠판에서 멀리서도 읽히게 ===== */
+  .homeacts{display:none;} body.home .homeacts{display:flex;gap:8px;justify-content:center;margin-top:14px;}
+  body.home #clockw h2,body.home #clockw .sub{display:none;}
+  @media (min-width:1000px){
+    body.home.autofit{padding:18px 24px 22px;}
+    body.home.autofit .wrap{max-width:none;display:flex;flex-direction:column;min-height:calc((100vh - 44px) / var(--z,1));}
+    body.home header{flex-direction:row;gap:4px 22px;padding:0 calc(150px / var(--z,1));margin-bottom:4px;}
+    body.home .zoomrow{display:none;} /* 화면 크기는 [☰ 도구] 메뉴 위에 있음 */
+    body.home header h1{font-size:54px;} body.home .badge{font-size:23px;} body.home .badge b{font-size:inherit;}
+    body.home .grad{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;padding:22px 28px;margin:8px 0 14px;}
+    body.home .gradhead{font-size:74px;line-height:1.16;} body.home .gradbody{font-size:34px;line-height:1.45;margin-top:8px;} body.home .graddday{font-size:29px;margin-top:12px;padding:5px 24px;}
+    body.home .grad.long .gradhead{font-size:52px;} body.home .grad.long .gradbody{font-size:26px;}
+    body.home .grad.fold{flex:0 0 auto;padding:12px 80px 12px 24px;} body.home .grad.fold .gradhead{font-size:38px;} body.home .grad.fold .gradbody,body.home .grad.fold .graddday{display:none;}
+    body.home .homemeal{font-size:32px;line-height:1.35;padding:10px 22px;margin-bottom:14px;}
+    body.home #clockw .card{position:relative;padding:16px 24px 18px;}
+    body.home #clockw.on,body.home #clockw{animation:none;}
+    body.home .bigclock{font-size:168px;margin:4px 0 2px;font-variant-numeric:tabular-nums;} body.home .bigdate{font-size:42px;color:var(--ink);}
+    body.home .grad.fold~#clockw{flex:1 1 auto;display:flex;flex-direction:column;} body.home .grad.fold~#clockw .card{flex:1;display:flex;flex-direction:column;justify-content:center;} body.home .grad.fold~#clockw .bigclock{font-size:260px;}
+    body.home .homeacts{position:absolute;right:16px;bottom:16px;margin:0;}
+  }
+  @media (min-width:1000px) and (max-width:1199px){body.home .homeacts{position:static;margin-top:8px;}}
 </style>
 </head>
 <body>
@@ -573,9 +595,6 @@
   <!-- 졸업 축하 메시지 (첫 화면) -->
   <div class="grad" id="grad">
     <div class="gradbtns">
-      <button class="gbtn" id="gradEdit" title="첫 화면 메시지 고치기">✏️ 고치기</button>
-      <button class="gbtn" id="gradSet" title="학년, 반 이름, 도구 설정">⚙️ 설정</button>
-      <button class="gbtn" id="gradMenu" title="교실 도구 메뉴 열기">☰ 도구</button>
       <button class="gbtn" id="gradFold" title="메시지 접기/펼치기" aria-label="메시지 접기">▲</button>
     </div>
     <div id="gradView">
@@ -903,6 +922,7 @@
       <p class="sub">칠판에 종일 띄워 두기 좋아요.</p>
       <div class="bigclock" id="bigclock">--:--</div>
       <div class="bigdate" id="bigdate"></div>
+      <div class="homeacts"><button class="gbtn" id="gradEdit" title="첫 화면 메시지 고치기">✏️ 고치기</button><button class="gbtn" id="gradSet" title="학년, 반 이름, 도구 설정">⚙️ 설정</button><button class="gbtn" id="gradMenu" title="교실 도구 메뉴 열기">☰ 도구</button></div>
     </div>
   </section>
 
