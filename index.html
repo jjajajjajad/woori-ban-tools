@@ -636,6 +636,13 @@
   .homett .ttp{display:inline-block;white-space:nowrap;margin:2px 14px 2px 0;padding:0 8px;border-radius:10px;} .homett .ttp i{font-style:normal;font-family:'Jua',sans-serif;color:var(--sub);margin-right:6px;font-size:.8em;} .homett .ttp.now{background:var(--ink);color:#fff;} .homett .ttp.now i{color:#FFD86B;}
   .homett em{font-style:normal;font-family:'Jua',sans-serif;font-weight:400;color:#C8281C;white-space:nowrap;}
   @media (max-width:760px){.tttab input{font-size:16px;padding:6px 2px;} .tttab tr>*:nth-child(2){width:92px;} .tttab th:first-child{width:30px;}}
+  /* ===== 4차: 당번판, 알림장, 활동 순서, 급식 모둠 순환 ===== */
+  .dutygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:12px;} .dutycard{border:3px solid var(--ink);border-radius:16px;overflow:hidden;background:#FFFDF8;text-align:center;}
+  .dutycard .dr{font-family:'Jua',sans-serif;font-size:21px;padding:5px 8px;word-break:keep-all;} .dutycard .dn2{font-family:'Jua',sans-serif;font-size:34px;padding:8px 6px;line-height:1.2;}
+  .memolist{margin:14px 0 6px;padding-left:1.5em;font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:clamp(24px,3.2vw,46px);line-height:1.5;word-break:keep-all;} .memolist li{margin:4px 0;} .memolist li::marker{font-family:'Jua',sans-serif;font-weight:400;color:#C8281C;}
+  .seqnow{font-family:'Jua',sans-serif;font-size:clamp(24px,3.4vw,44px);min-height:0;} .orderchip.cur{background:var(--ink);color:#fff;} .orderchip.cur b{color:#FFD86B;} .orderchip.done{opacity:.45;}
+  .lunchbig.G0,.lunchbig.G6{background:var(--red);} .lunchbig.G1,.lunchbig.G7{background:var(--blue);} .lunchbig.G2{background:var(--green);} .lunchbig.G3{background:var(--grape);} .lunchbig.G4{background:var(--yellow);color:var(--ink);} .lunchbig.G5{background:var(--ink);}
+  @media print{.pduty td{height:13mm;font-size:15pt;} .pduty td:first-child{width:45%;font-weight:400;} .pmemo{font-size:20pt;line-height:1.8;font-family:'Noto Sans KR',sans-serif;}}
 </style>
 </head>
 <body>
@@ -703,6 +710,8 @@
       <button class="tab" data-c="14" data-p="lunch">급식순서</button>
       <button class="tab" data-c="13" data-p="meal">급식메뉴</button>
       <button class="tab" data-c="16" data-p="tt">시간표</button>
+      <button class="tab" data-c="17" data-p="duty">1인1역</button>
+      <button class="tab" data-c="18" data-p="memo">알림장</button>
       <button class="tab" data-c="7" data-p="timer">타이머</button>
       <button class="tab" data-c="9" data-p="light">신호등</button>
       <button class="tab" data-c="10" data-p="board">안내판</button>
@@ -799,7 +808,8 @@
     <div class="card" style="text-align:center;">
       <h2>⏱️ 타이머</h2>
       <p class="sub">활동 시간을 정해요. 0초가 되면 알려 줍니다.</p>
-      <div class="seg" id="tMode" style="margin:0 auto 6px;"><button data-v="down" class="on">타이머</button><button data-v="up">스톱워치</button></div>
+      <div class="seg" id="tMode" style="margin:0 auto 6px;"><button data-v="down" class="on">타이머</button><button data-v="up">스톱워치</button><button data-v="seq">활동 순서</button></div>
+      <div class="seqnow" id="seqNow"></div>
       <div class="clock" id="clock">05:00</div>
       <div id="tDown">
       <div class="presets">
@@ -817,6 +827,9 @@
         <span class="tuntil"><input type="time" id="tUntil" aria-label="끝낼 시각" style="width:auto;"> <button class="btn ghost sm" id="tUntilBtn">이 시각까지</button></span>
       </div>
       </div>
+      <div id="tSeq" style="display:none;"><div class="swlaps" id="seqList"></div>
+        <textarea id="seqTa" aria-label="활동 이름과 시간" placeholder="활동 이름과 분을 한 줄에 하나씩&#10;모둠 토의 5&#10;발표 준비 3&#10;정리 2" style="max-width:560px;margin:0 auto;display:block;min-height:120px;"></textarea>
+        <p class="hint">"모둠 토의 5"는 5분, "입론 1.5"는 1분 30초, "묵독 30초"는 30초예요. [시작]을 누르면 차례로 이어지고, 활동이 바뀔 때 소리가 나요.</p></div>
       <div id="tUp" style="display:none;"><button class="btn ghost sm" id="swLap">기록 남기기</button><div class="swlaps" id="swLaps"></div><p class="hint">기록은 화면에만 보이고 저장되지 않아요.</p></div>
       <div class="row" style="justify-content:center;margin-top:14px;">
         <button class="btn green" id="tStart">시작</button>
@@ -1413,10 +1426,10 @@
   <section class="panel" id="lunch">
     <div class="card">
       <h2>🍱 급식 순서</h2>
-      <p class="sub">급식이 있는 날마다 남학생·여학생이 번갈아 먼저 먹어요. 주말과 급식 없는 날은 자동으로 건너뛰어요.</p>
+      <p class="sub">급식이 있는 날마다 남학생·여학생(또는 모둠·줄)이 차례로 먼저 먹어요. 주말과 급식 없는 날은 자동으로 건너뛰어요.</p>
       <div id="lunchSetup" style="display:none;text-align:center;">
         <div class="lunchday" style="margin:10px 0;">처음 한 번만 정해 주세요 — <b id="lunchSetupDay"></b> 누가 먼저 먹나요?</div>
-        <div class="row" style="justify-content:center;">
+        <div class="row" style="justify-content:center;" id="lunchSetBtns">
           <button class="btn blue" data-lset="M">👦 남학생 먼저</button>
           <button class="btn" style="background:#F2609A" data-lset="F">👧 여학생 먼저</button>
         </div>
@@ -1442,10 +1455,59 @@
             <input type="text" id="lunchLabel" placeholder="이름 (예: 겨울방학)" style="width:170px;">
             <button class="btn ghost sm" id="lunchRange">급식 없는 기간 등록</button>
           </div>
+          <div class="row" style="justify-content:center;margin-top:10px;">
+            <input type="text" id="lunchGr" maxlength="80" placeholder="예: 1모둠, 2모둠, 3모둠, 4모둠" aria-label="돌아가며 먼저 먹을 모둠이나 줄 이름" style="width:340px;">
+            <button class="btn ghost sm" id="lunchGrSet">이 순서로 돌아가며 먹기</button>
+            <button class="btn ghost sm" id="lunchGrOff">남/여 번갈아로</button>
+          </div>
           <p class="hint" id="lunchMsg"></p>
           <div class="hint" id="lunchOffList"></div>
         </details>
       </div>
+    </div>
+  </section>
+
+  <!-- 1인 1역 · 당번 -->
+  <section class="panel" id="duty">
+    <div class="card">
+      <h2>🧹 1인 1역 · 당번</h2>
+      <p class="sub">역할을 한 줄에 하나씩 적으면 명단 순서대로 맡고, 한 칸씩 돌아가요. 자동 저장돼요.</p>
+      <div class="side"><div>
+      <label for="dutyRoles">역할 (한 줄에 하나)</label>
+      <textarea class="tall" id="dutyRoles" placeholder="칠판 지우기&#10;우유 나르기&#10;분리배출&#10;식물 물 주기"></textarea>
+      <label for="dutyNames" style="margin-top:10px;">맡을 친구 (순서대로)</label>
+      <textarea id="dutyNames" style="min-height:120px;" placeholder="비워 두면 우리 반 명단 순서를 써요"></textarea>
+      </div><div>
+      <div class="row">
+        <button class="btn ghost sm" id="dutyPrev">◀ 한 칸 뒤로</button>
+        <button class="btn blue" id="dutyNext">한 칸 돌리기 ▶</button>
+        <label class="row" style="margin:0;gap:6px;font-size:17px;"><input type="checkbox" id="dutyAuto" style="width:auto;"> 매주 월요일에 자동으로 돌리기</label>
+        <button class="btn ghost sm" id="dutyPrint">🖨️ 인쇄</button>
+      </div>
+      <div class="dutygrid" id="dutyOut"></div>
+      <p class="hint" id="dutyRest" style="font-size:19px;"></p>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- 알림장 -->
+  <section class="panel" id="memo">
+    <div class="card">
+      <h2>📒 알림장</h2>
+      <p class="sub">오늘의 알림장을 크게 띄워요. 날짜별로 자동 저장돼요.</p>
+      <div class="row">
+        <button class="btn ghost sm" id="memoPrev">◀ 이전</button>
+        <b id="memoDay" style="font-family:'Jua',sans-serif;font-weight:400;font-size:24px;"></b>
+        <button class="btn ghost sm" id="memoNext">다음 ▶</button>
+        <button class="btn ghost sm" id="memoToday">오늘</button>
+        <button class="btn blue sm" id="memoEdit">✏️ 쓰기</button>
+        <button class="btn ghost sm" id="memoStep">한 줄씩 보기</button>
+        <button class="btn ghost sm" id="memoPrint">🖨️ 인쇄</button>
+      </div>
+      <textarea id="memoTa" style="display:none;margin-top:10px;min-height:170px;" maxlength="800" placeholder="한 줄에 하나씩 적어 주세요&#10;수학 익힘책 52~53쪽 풀기&#10;실내화 가져오기&#10;내일 체육복 입고 오기"></textarea>
+      <ol class="memolist" id="memoList"></ol>
+      <p class="hint" id="memoHint"></p>
+      <p class="hint">학생 이름이나 개인 사정은 적지 않는 것이 좋아요. 이 브라우저에만 저장되고, 최근 20일치만 보관해요.</p>
     </div>
   </section>
 
@@ -1857,7 +1919,7 @@ function setAbsent(l){absent=l;store.set('absent',{d:_today0(),n:absent});roster
 function rosterChanged(){
   ['rosterA','rosterB'].forEach(i=>document.getElementById(i).value=toolRoster());
   ['rosterC','rosterD'].forEach(i=>document.getElementById(i).value=sharedRoster());absentLabel();
-  ['wheelNames','ladderTop','rosterE'].forEach(i=>boxFill(document.getElementById(i)));
+  ['wheelNames','ladderTop','rosterE'].forEach(i=>boxFill(document.getElementById(i)));if(typeof dutyDraw==='function'&&window._dutyReady)dutyDraw();
   drawWheel();renderPraise();
 }
 /* 직접 고친 칸은 그대로 두고, 명단을 그대로 쓰던 칸만 새 명단으로 바꿈 */
@@ -1979,12 +2041,19 @@ document.querySelectorAll('.presets .btn').forEach(b=>b.addEventListener('click'
 let _wl=null;async function wake(on){try{if(on&&!_wl&&!document.hidden){_wl=await navigator.wakeLock.request('screen');_wl.addEventListener('release',()=>{_wl=null;});if(tInt===null&&!(typeof pomoInt!=='undefined'&&pomoInt)){_wl.release();}}else if(!on&&_wl&&!tInt&&!(typeof pomoInt!=='undefined'&&pomoInt))_wl.release();}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(tInt||(typeof pomoInt!=='undefined'&&pomoInt)))wake(true);});
 function stopTimer(){if(tInt){clearInterval(tInt);tInt=null;}wake(false);clock.classList.remove('warn');timerChip();}
+let seq={steps:[],i:0};
+function seqParse(t){return t.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,12).map((x,k)=>{const m=x.match(/^(.*?)[\s:·\-]*(\d+(?:\.\d+)?)\s*(분|초)?$/);if(!m)return null;const sec=Math.round(m[3]==='초'?+m[2]:+m[2]*60);return sec>=5&&sec<=5940?{n:(m[1].trim()||(k+1)+'번째 활동').slice(0,16),s:sec}:null;}).filter(Boolean);}
+function seqLoad(){seq={steps:seqParse(document.getElementById('seqTa').value),i:0};if(seq.steps.length)tTotal=tLeft=seq.steps[0].s;else tTotal=tLeft=0;tEnded=false;seqDraw();}
+function seqDraw(){const on=tModeV==='seq',st=seq.steps,c=st[seq.i];document.getElementById('seqNow').textContent=on&&c?`${seq.i+1}/${st.length} · ${c.n}`:'';
+  document.getElementById('seqList').innerHTML=on?st.map((x,k)=>`<span class="orderchip${k===seq.i?' cur':k<seq.i?' done':''}"><b>${k+1}</b>${esc(x.n)} ${x.s%60?Math.floor(x.s/60)+':'+String(x.s%60).padStart(2,'0'):x.s/60+'분'}</span>`).join(''):'';}
+document.getElementById('seqTa').addEventListener('input',e=>{store.set('seqText',e.target.value.slice(0,600));stopTimer();seqLoad();drawClock();});
+{const v=store.get('seqText','',x=>typeof x==='string');if(v)document.getElementById('seqTa').value=v;}
 let tModeV='down',swAcc=0,swT0=0,swInt=null,swN=0;
 const swNow=()=>swAcc+(swInt?Date.now()-swT0:0),swFmt=ms=>{const t=Math.floor(ms/100),m=Math.floor(t/600),x=Math.floor(t/10)%60;return String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')+'.'+t%10;};
 function swDraw(){clock.textContent=swFmt(swNow());}
 function swStop(){if(swInt){swAcc=swNow();clearInterval(swInt);swInt=null;}swDraw();}
 document.getElementById('tMode').addEventListener('click',e=>{const v=e.target.dataset.v;if(!v||v===tModeV)return;stopTimer();swStop();tModeV=v;[...e.currentTarget.children].forEach(b=>b.classList.toggle('on',b.dataset.v===v));
-  document.getElementById('tDown').style.display=v==='down'?'':'none';document.getElementById('tUp').style.display=v==='up'?'':'none';clock.classList.remove('warn');clock.classList.toggle('sw',v==='up');if(v==='up')swDraw();else drawClock();applyZoom();});
+  document.getElementById('tDown').style.display=v==='down'?'':'none';document.getElementById('tUp').style.display=v==='up'?'':'none';document.getElementById('tSeq').style.display=v==='seq'?'':'none';clock.classList.remove('warn');clock.classList.toggle('sw',v==='up');if(v==='up'){swDraw();seqDraw();}else if(v==='seq'){seqLoad();drawClock();}else{setFromInputs();seqDraw();}applyZoom();});
 document.getElementById('swLap').addEventListener('click',()=>{if(!swNow())return;const d=document.createElement('span');d.className='orderchip';d.innerHTML=`<b>${++swN}</b>${swFmt(swNow())}`;document.getElementById('swLaps').appendChild(d);});
 document.getElementById('tUntilBtn').addEventListener('click',()=>{
   const v=document.getElementById('tUntil').value;if(!/^\d\d:\d\d$/.test(v)){undoBar('끝낼 시각을 먼저 골라 주세요.');return;}
@@ -1995,6 +2064,7 @@ document.getElementById('tUntilBtn').addEventListener('click',()=>{
 document.getElementById('tStart').addEventListener('click',()=>{
   if(tModeV==='up'){if(!swInt){swT0=Date.now();swInt=setInterval(swDraw,100);}return;}
   if(tInt)return;
+  if(tModeV==='seq'){if(!seq.steps.length||tLeft<=0)seqLoad();if(!seq.steps.length){undoBar('활동 이름과 시간을 먼저 적어 주세요. 예: 모둠 토의 5');return;}}
   if(tLeft<=0)tLeft=tTotal; /* 끝난 뒤 [시작]을 누르면 같은 시간으로 다시 */
   if(tLeft<=0)return;
   tEnded=false;
@@ -2002,11 +2072,12 @@ document.getElementById('tStart').addEventListener('click',()=>{
   tInt=setInterval(()=>{
     tLeft=Math.max(0,Math.ceil((tEnd-Date.now())/1000));
     drawClock();
-    if(tLeft<=0){tEnded=true;stopTimer();clock.textContent='끝!';beep();}
+    if(tLeft<=0){if(tModeV==='seq'&&seq.i<seq.steps.length-1){beep(660);seq.i++;tTotal=tLeft=seq.steps[seq.i].s;tEnd=Date.now()+tLeft*1000;seqDraw();drawClock();return;}
+      tEnded=true;stopTimer();clock.textContent='끝!';beep();}
   },250);
 });
 document.getElementById('tPause').addEventListener('click',()=>{if(tModeV==='up')swStop();else stopTimer();});
-document.getElementById('tReset').addEventListener('click',()=>{if(tModeV==='up'){swStop();swAcc=0;swN=0;document.getElementById('swLaps').innerHTML='';swDraw();return;}stopTimer();tLeft=tTotal;drawClock();});
+document.getElementById('tReset').addEventListener('click',()=>{if(tModeV==='up'){swStop();swAcc=0;swN=0;document.getElementById('swLaps').innerHTML='';swDraw();return;}if(tModeV==='seq'){stopTimer();seqLoad();drawClock();return;}stopTimer();tLeft=tTotal;drawClock();});
 let _ac=null;
 function beep(freq){
   try{
@@ -3280,6 +3351,7 @@ if(!lunch||typeof lunch!=='object'){lunch={anchors:[],off:Object.assign({},LUNCH
 if(!Array.isArray(lunch.anchors))lunch.anchors=[];
 lunch.anchors=lunch.anchors.filter(a=>a&&typeof a==='object'&&typeof a.d==='string');
 if(!lunch.off||typeof lunch.off!=='object')lunch.off={};
+if(lunch.gr!==undefined&&!(isArr(lunch.gr)&&lunch.gr.length>=2&&lunch.gr.length<=8&&lunch.gr.every(x=>typeof x==='string'&&x)))delete lunch.gr;
 if(!store.get('lunch27',false)){for(const k in LUNCH_PRESET)if(k>='2027-02'&&!(k in lunch.off))lunch.off[k]=LUNCH_PRESET[k];store.set('lunch27',true);if(lunch.anchors.length)store.set('lunch',lunch);}
 if(!store.get('lunch29',false)){for(const k in LUNCH_NEW)if(!(k in lunch.off))lunch.off[k]=LUNCH_NEW[k];store.set('lunch29',true);if(lunch.anchors.length)store.set('lunch',lunch);}
 let lunchView=null;
@@ -3292,7 +3364,9 @@ const lValid=k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&lKey(lDate(k))===k;
 function lIsWeekend(k){const w=lDate(k).getDay();return w===0||w===6;}
 function lIsSchool(k){return !lIsWeekend(k)&&!(k in lunch.off);}
 function lOffReason(k){return lIsWeekend(k)?'주말':(lunch.off[k]||'급식 없는 날');}
-const lFlip=f=>f==='M'?'F':'M';
+const lSeq=()=>isArr(lunch.gr)&&lunch.gr.length>=2?lunch.gr.map((_,i)=>'G'+i):['M','F'];
+const lNm=f=>f&&f[0]==='G'?lunch.gr[+f.slice(1)]:LN[f];
+const lFlip=f=>{const q=lSeq();return q[(q.indexOf(f)+1)%q.length];};
 function lSave(){store.set('lunch',lunch);}
 function lSortAnchors(){lunch.anchors.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);}
 /* 기준(앵커)들로 해당 급식일의 순서 계산 */
@@ -3300,15 +3374,15 @@ function lFirst(k,anchors){
   anchors=anchors||lunch.anchors;
   if(!anchors.length||!lIsSchool(k))return null;
   let a=null;for(const x of anchors){if(x.d<=k)a=x;}
-  let cnt=0,guard=0;
+  let cnt=0,guard=0,back=false;
   if(a){ for(let c=a.d;c<k&&guard<4000;c=lAdd(c,1),guard++){if(lIsSchool(c))cnt++;} }
-  else { a=anchors[0]; for(let c=k;c<a.d&&guard<4000;c=lAdd(c,1),guard++){if(lIsSchool(c))cnt++;} }
-  return cnt%2?lFlip(a.f):a.f;
+  else { back=true;a=anchors[0]; for(let c=k;c<a.d&&guard<4000;c=lAdd(c,1),guard++){if(lIsSchool(c))cnt++;} }
+  const q=lSeq(),i=q.indexOf(a.f),n=q.length;if(i<0)return null;return q[(((back?i-cnt:i+cnt)%n)+n)%n];
 }
 /* 결과를 바꾸지 않는 불필요한 기준은 정리 → 저장 데이터 최소화 */
 function lNormalize(){
   lSortAnchors();
-  const seen={};lunch.anchors=lunch.anchors.filter(a=>lValid(a.d)&&(a.f==='M'||a.f==='F')&&!seen[a.d]&&(seen[a.d]=1));
+  const seen={};lunch.anchors=lunch.anchors.filter(a=>lValid(a.d)&&lSeq().includes(a.f)&&!seen[a.d]&&(seen[a.d]=1));
   for(let i=lunch.anchors.length-1;i>=1;i--){
     const a=lunch.anchors[i],rest=lunch.anchors.slice(0,i);
     const k=lIsSchool(a.d)?a.d:lNextSchool(a.d,0);
@@ -3333,6 +3407,7 @@ function renderLunch(){
     document.getElementById('lunchMain').style.display='none';
     const first=lNextSchool(today,0);
     document.getElementById('lunchSetupDay').textContent=(first===today?'오늘 ':'')+lLabel(first);
+    document.getElementById('lunchSetBtns').innerHTML=lunch.gr?lunch.gr.map((g,i)=>`<button class="btn dark" data-lset="G${i}">${esc(g)} 먼저</button>`).join(''):'<button class="btn blue" data-lset="M">👦 남학생 먼저</button><button class="btn" style="background:#F2609A" data-lset="F">👧 여학생 먼저</button>';
     return;
   }
   document.getElementById('lunchSetup').style.display='none';
@@ -3343,13 +3418,13 @@ function renderLunch(){
   document.getElementById('lunchDay').textContent=lLabel(k)+tag;
   const big=document.getElementById('lunchBig'),nx=document.getElementById('lunchNext');
   if(f){
-    big.className='lunchbig '+f;big.textContent=LN[f]+' 먼저';
+    big.className='lunchbig '+f;big.textContent=lNm(f)+' 먼저';
     const n=lNextSchool(k,1);
-    nx.textContent=n?`다음 급식일 ${lLabel(n)} → ${LN[lFirst(n)]} 먼저`:'';
+    nx.textContent=n?`다음 급식일 ${lLabel(n)} → ${lNm(lFirst(n))} 먼저`:'';
   }else{
     big.className='lunchbig off';big.textContent='🍱 급식 없는 날 ('+lOffReason(k)+')';
     const n=lNextSchool(k,1);
-    nx.textContent=n?`다음 급식일 ${lLabel(n)} → ${LN[lFirst(n)]} 먼저`:'';
+    nx.textContent=n?`다음 급식일 ${lLabel(n)} → ${lNm(lFirst(n))} 먼저`:'';
   }
   /* 달력: 선택한 날이 속한 주부터 3주 (월~금) */
   const d=lDate(k);const mon=lAdd(k,-((d.getDay()+6)%7));
@@ -3357,7 +3432,7 @@ function renderLunch(){
   for(let wk=0;wk<3;wk++)for(let i=0;i<5;i++){
     const c=lAdd(mon,wk*7+i),g=lFirst(c),cd=lDate(c);
     const cls=['lcell',g||'off',c===today?'today':'',c===k?'sel':'',c<today?'past':''].join(' ');
-    h+=`<div class="${cls}" data-lk="${c}" role="button" tabindex="0"><div class="dn">${cd.getMonth()+1}/${cd.getDate()}</div><div class="g">${g?(g==='M'?'남 먼저':'여 먼저'):esc(lunch.off[c]||'없음')}</div></div>`;
+    h+=`<div class="${cls}" data-lk="${c}" role="button" tabindex="0"><div class="dn">${cd.getMonth()+1}/${cd.getDate()}</div><div class="g">${g?(g==='M'?'남 먼저':g==='F'?'여 먼저':esc(lNm(g))+' 먼저'):esc(lunch.off[c]||'없음')}</div></div>`;
   }
   document.getElementById('lunchCal').innerHTML=h;
   /* 앞으로의 급식 없는 날 목록 */
@@ -3381,9 +3456,9 @@ document.getElementById('lunchFlip').addEventListener('click',async()=>{
   if(!lIsSchool(k)){lMsg('급식이 있는 날을 먼저 선택해 주세요.');return;}
   if(k<lToday()){lMsg('지난 날짜는 바꿀 수 없어요. 오늘이나 앞으로의 날을 선택해 주세요.');return;}
   const nf=lFlip(lFirst(k));
-  if(!await ask(`${lLabel(k)}부터 ${LN[nf]} 먼저로 바꿀까요?\n(이 날부터 다시 번갈아 가요)`))return;
+  if(!await ask(`${lLabel(k)}부터 ${lNm(nf)} 먼저로 바꿀까요?\n(이 날부터 다시 차례대로 돌아가요)`))return;
   lunch.anchors=lunch.anchors.filter(a=>a.d<k); /* 이 날 이후에 미리 고쳐둔 순서는 새 순서로 대체 */lunch.anchors.push({d:k,f:nf});
-  lNormalize();lSave();lMsg(`${lLabel(k)}부터 ${LN[nf]} 먼저로 바꿨어요.`);renderLunch();
+  lNormalize();lSave();lMsg(`${lLabel(k)}부터 ${lNm(nf)} 먼저로 바꿨어요.`);renderLunch();
 });
 document.getElementById('lunchOff').addEventListener('click',async()=>{
   const k=lunchView;
@@ -3404,6 +3479,17 @@ document.getElementById('lunchRange').addEventListener('click',()=>{
   for(c=a;c<=b;c=lAdd(c,1)){if(!lIsWeekend(c)&&!(c in lunch.off))lunch.off[c]=nm;}
   lNormalize();lSave();lMsg(n?`${nm}: 평일 ${n}일을 급식 없는 날로 등록했어요.`:'이 기간은 이미 모두 급식 없는 날로 등록돼 있어요.');renderLunch();
 });
+function lunchMode(gr){
+  const old=snap(lunch);if(gr)lunch.gr=gr;else delete lunch.gr;lunch.anchors=[];lSave();lunchView=null;renderLunch();
+  undoBar(gr?`${gr.length}개가 돌아가며 먼저 먹도록 바꿨어요. 처음 먹을 곳을 골라 주세요.`:'남학생·여학생 번갈아로 바꿨어요. 누가 먼저인지 골라 주세요.',()=>{lunch=old;lSave();lunchView=null;renderLunch();});
+}
+document.getElementById('lunchGrSet').addEventListener('click',()=>{
+  const g=[...new Set(document.getElementById('lunchGr').value.split(/[,，\n]/).map(x=>x.trim().slice(0,8)).filter(Boolean))];
+  if(g.length<2||g.length>8){lMsg('이름을 쉼표로 나눠 2개에서 8개까지 적어 주세요. 예: 1모둠, 2모둠, 3모둠');return;}
+  lMsg('');lunchMode(g);
+});
+document.getElementById('lunchGrOff').addEventListener('click',()=>{if(!lunch.gr){lMsg('지금 남학생·여학생 번갈아 먹는 방식이에요.');return;}lMsg('');lunchMode(null);});
+if(lunch.gr)document.getElementById('lunchGr').value=lunch.gr.join(', ');
 /* 자정이 지나면 '오늘' 표시 자동 갱신 */
 let _lastDay=lToday();
 setInterval(()=>{const t=lToday();if(t!==_lastDay){if(lunchView===_lastDay)lunchView=t;_lastDay=t;if(document.getElementById('lunch').classList.contains('on'))renderLunch();renderDdays();renderGrad();if(absent.length){absent=[];store.set('absent',{d:t,n:[]});rosterChanged();pickInfo();}}},60000);
@@ -3878,7 +3964,7 @@ $id('bkLoad').addEventListener('click',async()=>{
 });
 $id('cfReset').addEventListener('click',async()=>{
   if(!await ask('명단과 기록을 모두 지우고 새로 시작할까요? 되돌릴 수 없어요. 필요하면 먼저 백업해 주세요.'))return;
-  try{['roster','seat','praise','teams','vote','jar','lunch','todos','ddays','gradTexts','gradText','cfg','lv','seen','tab','home','boardText','ladderBot','graph','meals','drawn','groups','bingo','focusText','timer','zoom','absent','tt'].forEach(k=>localStorage.removeItem('m65_'+k));}catch(e){}
+  try{['roster','seat','praise','teams','vote','jar','lunch','todos','ddays','gradTexts','gradText','cfg','lv','seen','tab','home','boardText','ladderBot','graph','meals','drawn','groups','bingo','focusText','timer','zoom','absent','tt','duty','memo','seqText'].forEach(k=>localStorage.removeItem('m65_'+k));}catch(e){}
   finish('새 학년 준비가 됐어요. 화면이 그대로면 새로고침해 주세요.');
 });
 applyLevel();
@@ -4017,6 +4103,8 @@ const SYNC={
   praise:()=>{praise=store.get('praise',{},isObj);renderPraise();},
   seat:seatShow,
   tt:()=>{tt=ttGet();ttDraw();ttHome();},
+  duty:()=>{duty=dutyGet();dutyFill();dutyDraw();},
+  memo:()=>{memo=memoGet();memoDraw();},
   absent:()=>{const a=store.get('absent',null,v=>isObj(v)&&isArr(v.n));absent=a&&a.d===_today0()?a.n:[];rosterChanged();pickInfo();},
   bingo:()=>{const b=store.get('bingo',null,isObj);if(b){bingo=b;renderBingo();}},
   todos:()=>{todos=store.get('todos',[],isArr);renderTodos();},
@@ -4104,6 +4192,48 @@ $id('ttNeis').addEventListener('click',async()=>{
   finally{b.disabled=false;}
 });
 ttDraw();ttHome();
+
+/* ---------- 1인 1역 · 당번 ---------- */
+const thisMon=()=>mealMon(lToday());
+function dutyGet(){const v=store.get('duty',null,isObj)||{};const L=x=>isArr(x)?x.filter(y=>typeof y==='string'&&y).slice(0,60).map(y=>y.slice(0,20)):[];
+  return {roles:L(v.roles),names:L(v.names),sh:Number.isInteger(v.sh)?v.sh:0,auto:v.auto!==false,wk:typeof v.wk==='string'&&lValid(v.wk)?v.wk:thisMon()};}
+let duty=dutyGet();
+const dutyList=()=>duty.names.length?duty.names:roster;
+const dutyEff=()=>duty.sh+(duty.auto?Math.round((lDate(thisMon())-lDate(duty.wk))/6048e5):0);
+function dutySave(){store.set('duty',duty);}
+function dutyFill(){$id('dutyRoles').value=duty.roles.join('\n');$id('dutyNames').value=duty.names.join('\n');$id('dutyAuto').checked=duty.auto;}
+function dutyPairs(){const L=dutyList(),n=L.length,e=dutyEff(),used=new Set();
+  const pr=duty.roles.map((r,i)=>{if(i>=n)return [r,''];const k=(((i-e)%n)+n)%n;used.add(k);return [r,L[k]];});return {pr,rest:L.filter((_,k)=>!used.has(k))};}
+function dutyDraw(){const {pr,rest}=dutyPairs(),o=$id('dutyOut');
+  o.innerHTML=pr.length?pr.map(([r,n],i)=>`<div class="dutycard"><div class="dr" style="background:${groupColors[i%groupColors.length]};color:${onCol(groupColors[i%groupColors.length])}">${esc(r)}</div><div class="dn2">${n?esc(n):'—'}</div></div>`).join(''):'<p class="hint">왼쪽에 역할을 적어 주세요.</p>';
+  $id('dutyRest').textContent=!pr.length?'':!dutyList().length?'맡을 친구가 없어요. 우리 반 명단을 넣거나 왼쪽에 이름을 적어 주세요.':rest.length?`이번에 쉬는 친구 (${rest.length}명): ${rest.join(', ')}`:'';}
+['dutyRoles','dutyNames'].forEach(id=>$id(id).addEventListener('input',()=>{duty.roles=parse($id('dutyRoles').value).slice(0,60).map(x=>x.slice(0,20));duty.names=parse($id('dutyNames').value).slice(0,60).map(x=>x.slice(0,20));dutySave();dutyDraw();}));
+function dutyTurn(d){duty.sh=dutyEff()+d;duty.wk=thisMon();dutySave();dutyDraw();}
+$id('dutyNext').addEventListener('click',()=>dutyTurn(1));$id('dutyPrev').addEventListener('click',()=>dutyTurn(-1));
+$id('dutyAuto').addEventListener('change',e=>{duty.sh=dutyEff();duty.wk=thisMon();duty.auto=e.target.checked;dutySave();dutyDraw();});
+$id('dutyPrint').addEventListener('click',()=>{const {pr,rest}=dutyPairs();if(!pr.length){undoBar('먼저 역할을 적어 주세요.');return;}
+  printOut(printHead()+'1인 1역','<table class="pseat pduty">'+pr.map(([r,n])=>`<tr><td>${esc(r)}</td><td>${esc(n)}</td></tr>`).join('')+'</table>'+(rest.length?`<p style="font-size:13pt;">쉬는 친구: ${rest.map(esc).join(', ')}</p>`:''));});
+dutyFill();dutyDraw();window._dutyReady=true;
+/* ---------- 알림장 ---------- */
+function memoGet(){const v=store.get('memo',null,isObj)||{},d={};if(isObj(v.days))Object.keys(v.days).filter(k=>lValid(k)&&typeof v.days[k]==='string'&&v.days[k].trim()).sort().slice(-20).forEach(k=>d[k]=v.days[k].slice(0,800));return {days:d};}
+let memo=memoGet(),memoV=lToday(),memoSt=-1;
+const memoKeys=()=>[...new Set(Object.keys(memo.days).concat(lToday()))].sort();
+const memoLines=()=>(memo.days[memoV]||'').split('\n').map(x=>x.replace(/^\s*\d+\s*[.)]\s*/,'').trim()).filter(Boolean);
+function memoDraw(){const L=memoLines(),t=lToday(),ks=memoKeys(),i=ks.indexOf(memoV);if(memoSt>L.length)memoSt=-1;
+  $id('memoDay').textContent=lLabel(memoV)+(memoV===t?' · 오늘':'');
+  $id('memoList').innerHTML=(memoSt<0?L:L.slice(0,memoSt)).map(x=>`<li>${esc(x)}</li>`).join('');
+  $id('memoHint').textContent=L.length?'':memoV===t?'아직 오늘 알림장이 없어요. [✏️ 쓰기]를 눌러 적어 주세요.':'이 날은 알림장이 없어요.';
+  $id('memoStep').textContent=memoSt<0?'한 줄씩 보기':memoSt<L.length?`다음 줄 ▶ (${memoSt}/${L.length})`:'모두 보기';
+  $id('memoPrev').disabled=i<=0;$id('memoNext').disabled=i<0||i>=ks.length-1;}
+function memoGo(k){memoV=k;memoSt=-1;$id('memoTa').style.display='none';$id('memoEdit').textContent='✏️ 쓰기';memoDraw();applyZoom();}
+$id('memoPrev').addEventListener('click',()=>{const ks=memoKeys(),i=ks.indexOf(memoV);if(i>0)memoGo(ks[i-1]);});
+$id('memoNext').addEventListener('click',()=>{const ks=memoKeys(),i=ks.indexOf(memoV);if(i>=0&&i<ks.length-1)memoGo(ks[i+1]);});
+$id('memoToday').addEventListener('click',()=>memoGo(lToday()));
+$id('memoEdit').addEventListener('click',()=>{const ta=$id('memoTa'),on=ta.style.display==='none';ta.style.display=on?'block':'none';$id('memoEdit').textContent=on?'✅ 다 썼어요':'✏️ 쓰기';if(on){memoSt=-1;ta.value=memo.days[memoV]||'';ta.focus();}memoDraw();applyZoom();});
+$id('memoTa').addEventListener('input',e=>{const v=e.target.value.slice(0,800);if(v.trim())memo.days[memoV]=v;else delete memo.days[memoV];const ks=Object.keys(memo.days).sort();while(ks.length>20)delete memo.days[ks.shift()];store.set('memo',memo);memoDraw();});
+$id('memoStep').addEventListener('click',()=>{const n=memoLines().length;if(!n)return;memoSt=memoSt<0?1:memoSt<n?memoSt+1:-1;if(memoSt>=n&&memoSt>0&&n===1)memoSt=-1;memoDraw();applyZoom();});
+$id('memoPrint').addEventListener('click',()=>{const L=memoLines();if(!L.length){undoBar('인쇄할 알림장이 없어요.');return;}printOut(printHead()+'알림장 · '+lLabel(memoV),'<ol class="pmemo">'+L.map(x=>`<li>${esc(x)}</li>`).join('')+'</ol>');});
+memoDraw();
 </script>
 </body>
 </html>
