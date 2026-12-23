@@ -614,6 +614,28 @@
   @media (min-width:1000px) and (max-width:1199px){#todo .row,#score .row{flex-wrap:wrap;} #graph .side{grid-template-columns:240px minmax(0,1fr);} #graph .card{overflow:hidden;}}
   .btn.red{background:#D6362B;} .btn.blue{background:#2468D8;} .btn.green{background:#0F7D62;}
   button,.btn,.tab,.chip,summary,select{touch-action:manipulation;}
+  /* ===== 3차: 자리 맞바꾸기·고정, 결석, 인쇄, 스톱워치 ===== */
+  button.seat{font:inherit;color:inherit;cursor:pointer;width:100%;} .seat.sel{background:var(--yellow);box-shadow:0 0 0 4px var(--ink);} .seat.lock{background:#E8F1FF;} .seatgrid.locking .seat:not(.empty){border-style:dashed;}
+  #seatLockBtn.on{background:var(--ink);color:#fff;}
+  .abschips{display:flex;flex-wrap:wrap;gap:8px;max-height:56vh;overflow:auto;} .abschip{font-family:'Jua',sans-serif;font-size:22px;padding:8px 16px;border:3px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);cursor:pointer;} .abschip.on{background:var(--ink);color:#fff;text-decoration:line-through;}
+  #absDlg{width:min(760px,94vw);}
+  #timer .clock.sw{font-size:clamp(60px,15.5vw,180px);letter-spacing:0;} .swlaps{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0 4px;} .tuntil{white-space:nowrap;margin-left:12px;}
+  #printArea{display:none;}
+  @media print{
+    @page{size:A4 landscape;margin:12mm;}
+    html,body{background:#fff!important;padding:0!important;margin:0!important;height:auto!important;}
+    body>*:not(#printArea){display:none!important;}
+    #printArea{display:block;font-family:'Noto Sans KR',sans-serif;color:#000;}
+    #printArea h1{font-size:22pt;margin:0 0 6mm;text-align:center;} .pdesk{border:2px solid #000;text-align:center;padding:2mm;margin:0 auto 5mm;width:60%;font-size:13pt;}
+    .pseat{width:100%;border-collapse:separate;border-spacing:3mm;table-layout:fixed;} .pseat td{border:2px solid #000;height:20mm;text-align:center;font-size:17pt;font-weight:700;}
+    .pgroups{display:grid;grid-template-columns:repeat(3,1fr);gap:5mm;} .pgroup{border:2px solid #000;padding:3mm 4mm;break-inside:avoid;} .pgroup h2{font-size:15pt;margin:0 0 2mm;} .pgroup ul{margin:0;padding-left:6mm;font-size:14pt;line-height:1.5;}
+  }
+  /* ===== 시간표 ===== */
+  .ttwrap{overflow:auto;margin-top:12px;} .tttab{border-collapse:separate;border-spacing:6px;width:100%;table-layout:fixed;} .tttab th{font-family:'Jua',sans-serif;font-weight:400;font-size:22px;padding:4px;} .tttab th:first-child{width:56px;} .tttab tr>*:nth-child(2){width:150px;}
+  .tttab input{width:100%;text-align:center;font-size:24px;padding:8px 4px;} .tttab input[type=time]{font-size:18px;} .tttab .today{background:#FFF1C9;border-radius:10px;}
+  .homett .ttp{display:inline-block;white-space:nowrap;margin:2px 14px 2px 0;padding:0 8px;border-radius:10px;} .homett .ttp i{font-style:normal;font-family:'Jua',sans-serif;color:var(--sub);margin-right:6px;font-size:.8em;} .homett .ttp.now{background:var(--ink);color:#fff;} .homett .ttp.now i{color:#FFD86B;}
+  .homett em{font-style:normal;font-family:'Jua',sans-serif;font-weight:400;color:#C8281C;white-space:nowrap;}
+  @media (max-width:760px){.tttab input{font-size:16px;padding:6px 2px;} .tttab tr>*:nth-child(2){width:92px;} .tttab th:first-child{width:30px;}}
 </style>
 </head>
 <body>
@@ -663,6 +685,7 @@
     </div>
   </div>
 
+  <button class="homemeal homett" id="homeTt" style="display:none;"><b>📚 오늘 시간표</b><span id="homeTtTxt"></span><em id="homeTtNow"></em></button>
   <button class="homemeal" id="homeMeal"><b>🍚 오늘 급식</b><span id="homeMealTxt"></span></button>
 
   <nav id="nav">
@@ -679,6 +702,7 @@
       <button class="tab" data-c="12" data-p="jar">구슬모으기</button>
       <button class="tab" data-c="14" data-p="lunch">급식순서</button>
       <button class="tab" data-c="13" data-p="meal">급식메뉴</button>
+      <button class="tab" data-c="16" data-p="tt">시간표</button>
       <button class="tab" data-c="7" data-p="timer">타이머</button>
       <button class="tab" data-c="9" data-p="light">신호등</button>
       <button class="tab" data-c="10" data-p="board">안내판</button>
@@ -732,6 +756,7 @@
       </div><div>
       <div class="row" style="justify-content:center;">
         <button class="btn red" id="pickBtn">뽑기!</button>
+        <select id="pickN" style="width:auto;" aria-label="한 번에 뽑을 인원"><option value="1">1명</option><option value="2">2명</option><option value="3">3명</option><option value="4">4명</option><option value="5">5명</option></select>
         <label class="row" style="margin:0;font-size:17px;gap:6px;">
           <input type="checkbox" id="noRepeat" style="width:auto;" checked> 뽑은 친구 제외
         </label>
@@ -761,6 +786,8 @@
         </select>
         <input type="number" id="groupVal" value="4" min="1" style="width:80px;">
         <button class="btn blue" id="groupBtn">모둠 만들기</button>
+        <button class="btn ghost sm" id="groupToScore">🏆 점수판으로 보내기</button>
+        <button class="btn ghost sm" id="groupPrint">🖨️ 인쇄</button>
       </div>
       <div class="grid" id="groupOut"></div>
       </div></div>
@@ -772,7 +799,9 @@
     <div class="card" style="text-align:center;">
       <h2>⏱️ 타이머</h2>
       <p class="sub">활동 시간을 정해요. 0초가 되면 알려 줍니다.</p>
+      <div class="seg" id="tMode" style="margin:0 auto 6px;"><button data-v="down" class="on">타이머</button><button data-v="up">스톱워치</button></div>
       <div class="clock" id="clock">05:00</div>
+      <div id="tDown">
       <div class="presets">
         <button class="btn ghost sm" data-sec="30">30초</button>
         <button class="btn ghost sm" data-sec="60">1분</button>
@@ -785,7 +814,10 @@
         <input type="number" id="tMin" value="5" min="0" max="99" style="width:70px;text-align:center;"> 분
         <input type="number" id="tSec" value="0" min="0" max="59" style="width:70px;text-align:center;"> 초
         <button class="btn ghost sm" id="tSet">맞추기</button>
+        <span class="tuntil"><input type="time" id="tUntil" aria-label="끝낼 시각" style="width:auto;"> <button class="btn ghost sm" id="tUntilBtn">이 시각까지</button></span>
       </div>
+      </div>
+      <div id="tUp" style="display:none;"><button class="btn ghost sm" id="swLap">기록 남기기</button><div class="swlaps" id="swLaps"></div><p class="hint">기록은 화면에만 보이고 저장되지 않아요.</p></div>
       <div class="row" style="justify-content:center;margin-top:14px;">
         <button class="btn green" id="tStart">시작</button>
         <button class="btn grape" id="tPause">멈춤</button>
@@ -1175,7 +1207,7 @@
   <section class="panel" id="seat">
     <div class="card">
       <h2>🪑 자리 바꾸기</h2>
-      <p class="sub">명단을 무작위로 섞어 새 자리를 정해요. (칠판 쪽이 위)</p>
+      <p class="sub">명단을 무작위로 섞어 새 자리를 정해요. (칠판 쪽이 위) 두 자리를 차례로 누르면 서로 바뀌어요.</p>
       <div class="side"><div>
       <label for="rosterC">우리 반 명단</label>
       <textarea class="tall" id="rosterC" placeholder="한 줄에 한 명씩 입력"></textarea>
@@ -1185,11 +1217,30 @@
         <label style="margin:0;">한 줄 자리 수</label>
         <input type="number" id="seatCols" value="5" min="2" max="10" style="width:80px;text-align:center;">
         <button class="btn blue" id="seatBtn">자리 섞기!</button>
+        <button class="btn ghost sm" id="seatLockBtn" aria-pressed="false">🔒 자리 고정</button>
+        <button class="btn ghost sm" id="seatPrint">🖨️ 인쇄</button>
       </div>
       <div class="deskbar" id="deskBar">🧑‍🏫 칠판 · 교탁</div>
       <div class="seatgrid" id="seatGrid"></div>
       <p class="hint" id="seatHint"></p>
       </div></div>
+    </div>
+  </section>
+
+  <!-- 시간표 -->
+  <section class="panel" id="tt">
+    <div class="card">
+      <h2>📚 우리 반 시간표</h2>
+      <p class="sub">한 번 넣어 두면 첫 화면에 오늘 시간표와 지금 몇 교시인지 나와요. 자동 저장돼요.</p>
+      <div class="row">
+        <button class="btn blue sm" id="ttNeis">나이스에서 이번 주 불러오기</button>
+        <label class="row" style="margin:0;gap:6px;font-size:17px;">수업 <input type="number" id="ttLen" min="20" max="60" value="40" style="width:76px;text-align:center;"> 분</label>
+        <label class="row" style="margin:0;gap:6px;font-size:17px;"><input type="checkbox" id="ttOn" style="width:auto;" checked> 첫 화면에 보이기</label>
+        <button class="btn ghost sm" id="ttClear">모두 비우기</button>
+      </div>
+      <div class="ttwrap"><table class="tttab" id="ttTab"></table></div>
+      <p class="hint" id="ttMsg"></p>
+      <p class="hint">칸을 눌러 과목을 고칠 수 있어요. 시작 시각은 학교에 맞게 바꿔 주세요. 나이스에서 불러올 때는 학교, 학년, 반 정보만 전달되고 학생 이름은 보내지 않아요. 나이스 자료는 학교가 올린 내용이라 실제 시간표와 다를 수 있어요.</p>
     </div>
   </section>
 
@@ -1204,11 +1255,14 @@
         <div class="seg" id="voteMode"><button data-v="ox" class="on">찬성/반대</button><button data-v="multi">보기 직접 입력</button></div>
         <button class="btn green" id="voteStart">투표 시작</button>
         <button class="btn ghost sm" id="voteReset">모두 0표로</button>
+        <button class="btn ghost sm" id="voteHide" aria-pressed="false">🙈 결과 가리기</button>
+        <button class="btn ghost sm" id="voteGraph">📊 그래프로 보내기</button>
       </div>
       <textarea id="voteOptsTa" placeholder="보기를 한 줄에 하나씩 (최대 8개)&#10;예) 놀이공원&#10;과학관&#10;박물관" style="display:none;margin-top:10px;min-height:90px;"></textarea>
       <div id="voteArea" style="display:none;margin-top:14px;">
         <div class="signal-label" id="voteQuestion" style="font-size:24px;"></div>
         <div id="voteList"></div>
+        <p class="hint" id="voteSum" style="font-size:19px;"></p>
       </div>
     </div>
   </section>
@@ -1597,6 +1651,12 @@
   <p id="askMsg"></p><input id="askIn" type="text" maxlength="40" aria-label="입력">
   <div class="row" style="justify-content:flex-end;margin-top:16px;"><button type="button" class="btn ghost sm" id="askNo">취소</button><button class="btn blue sm" id="askYes">확인</button></div>
 </form></dialog>
+<dialog id="absDlg" aria-labelledby="absT"><h2 id="absT" style="margin:0 0 6px;">🙋 오늘 결석</h2>
+  <p class="hint" style="margin:0 0 10px;">결석한 친구를 누르면 이름뽑기·모둠·순서·돌림판·사다리에서 오늘 하루 빠져요. 내일은 자동으로 풀려요. 자리표와 스티커판은 그대로예요.</p>
+  <div class="abschips" id="absChips"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:14px;"><button type="button" class="btn ghost sm" id="absClear">모두 출석</button><button type="button" class="btn green sm" id="absOk">확인</button></div>
+</dialog>
+<div id="printArea" aria-hidden="true"></div>
 <dialog id="setDlg">
   <h2 id="setTitle">⚙️ 우리 반 설정</h2>
   <p class="hint" style="margin:0 0 14px;">입력한 내용과 학생 이름은 지금 쓰는 이 브라우저에만 저장돼요. 다른 사람이 같은 링크를 열어도 보이지 않아요. 단, 이 컴퓨터의 같은 브라우저를 쓰는 사람은 볼 수 있어요.</p>
@@ -1620,7 +1680,7 @@
   <details><summary>다른 컴퓨터로 옮기기 (백업)</summary>
     <p class="hint">① 쓰던 컴퓨터에서 [백업 만들어 복사]를 눌러요. ② 복사한 글을 새 컴퓨터로 옮겨요. ③ 새 컴퓨터의 이 칸에 붙여 넣고 [불러오기]를 눌러요. 학생 이름이 들어 있으니 다른 사람에게 보내지 마세요.</p>
     <textarea id="bkText" style="min-height:90px;" aria-label="백업 글"></textarea>
-    <div class="row" style="margin-top:8px;"><button class="btn blue sm" id="bkMake">백업 만들어 복사</button><button class="btn ghost sm" id="bkLoad">불러오기</button></div>
+    <div class="row" style="margin-top:8px;"><button class="btn blue sm" id="bkMake">백업 만들어 복사</button><button class="btn ghost sm" id="bkLoad">불러오기</button><button class="btn ghost sm" id="bkFile">💾 파일로 저장</button><button class="btn ghost sm" id="bkOpen">📂 파일에서 불러오기</button><input type="file" id="bkPick" accept=".json,.txt,application/json,text/plain" style="display:none;"></div>
     <p class="hint" id="bkMsg"></p></details>
   <details id="setReset"><summary>새 학년 시작하기</summary><p class="hint">명단과 모든 활동 기록, 직접 넣은 글과 자료, 우리 반 설정(학년, 반 이름, 학교, 보이는 도구)까지 지우고 처음부터 시작해요. 되돌릴 수 없으니 먼저 백업해 주세요.</p><button class="btn red sm" id="cfReset">모두 비우고 새로 시작</button></details>
   </div>
@@ -1787,23 +1847,32 @@ function sharedRoster(){return roster.join('\n');}
 /* 도구 안의 명단은 임시 명단: 결석생을 지워도 우리 반 명단(roster)은 바뀌지 않음.
    우리 반 명단은 [우리 반 명단으로 저장], 설정 창, 스티커판의 명단 저장으로만 바뀜 */
 function setRoster(l){roster=l;store.set('roster',roster);rosterChanged();}
+/* 오늘 결석: 당일에만 적용, 이름뽑기·모둠·순서·돌림판·사다리에서 함께 빠짐 (자리·스티커판은 그대로) */
+let absent=(a=>a&&a.d===_today0()?a.n.filter(x=>typeof x==='string'):[])(store.get('absent',null,v=>isObj(v)&&isArr(v.n)));
+function _today0(){const n=new Date(),p=x=>String(x).padStart(2,'0');return n.getFullYear()+'-'+p(n.getMonth()+1)+'-'+p(n.getDate());}
+function presentList(){const l=roster.slice();absent.forEach(n=>{const i=l.indexOf(n);if(i>=0)l.splice(i,1);});return l;}
+function toolRoster(){return presentList().join('\n');}
+function absentLabel(){const k=roster.length-presentList().length;document.querySelectorAll('[data-abs]').forEach(b=>{b.textContent=k?`🙋 오늘 결석 ${k}명`:'🙋 오늘 결석';b.classList.toggle('yellow',!!k);b.classList.toggle('ghost',!k);});}
+function setAbsent(l){absent=l;store.set('absent',{d:_today0(),n:absent});rosterChanged();if(typeof pickInfo==='function')pickInfo();}
 function rosterChanged(){
-  ['rosterA','rosterB','rosterC','rosterD'].forEach(i=>document.getElementById(i).value=sharedRoster());
+  ['rosterA','rosterB'].forEach(i=>document.getElementById(i).value=toolRoster());
+  ['rosterC','rosterD'].forEach(i=>document.getElementById(i).value=sharedRoster());absentLabel();
   ['wheelNames','ladderTop','rosterE'].forEach(i=>boxFill(document.getElementById(i)));
   drawWheel();renderPraise();
 }
 /* 직접 고친 칸은 그대로 두고, 명단을 그대로 쓰던 칸만 새 명단으로 바꿈 */
-function boxFill(el){if(!el.value.trim()||el.value===el._base)el.value=el._base=sharedRoster();}
+function boxFill(el){if(!el.value.trim()||el.value===el._base)el.value=el._base=toolRoster();}
 function toolList(el){
   const l=parse(el.value);
-  if(!l.length){el.value=sharedRoster();return roster.slice();}
+  if(!l.length){const full=el.id==='rosterC';el.value=full?sharedRoster():toolRoster();return full?roster.slice():presentList();}
   if(!roster.length)setRoster(l); /* 처음 넣은 명단은 우리 반 명단으로 저장 */
   return l;
 }
-document.addEventListener('click',e=>{
+document.addEventListener('click',async e=>{
   const a=e.target.dataset&&e.target.dataset.rload,b=e.target.dataset&&e.target.dataset.rsave;
-  if(a){document.getElementById(a).value=sharedRoster();undoBar(roster.length?`우리 반 명단 ${roster.length}명을 불러왔어요.`:'저장된 우리 반 명단이 없어요.');}
+  if(a){const full=a==='rosterC',k=roster.length-presentList().length;document.getElementById(a).value=full?sharedRoster():toolRoster();undoBar(!roster.length?'저장된 우리 반 명단이 없어요.':full||!k?`우리 반 명단 ${roster.length}명을 불러왔어요.`:`결석 ${k}명을 뺀 ${roster.length-k}명을 불러왔어요.`);}
   if(b){const l=parse(document.getElementById(b).value),old=roster.slice();if(!l.length){undoBar('명단이 비어 있어 저장하지 않았어요.');return;}
+    if(absent.length&&b!=='rosterC'&&!await ask('오늘 결석으로 표시한 친구가 빠진 명단일 수 있어요. 이 명단을 우리 반 명단으로 저장할까요?'))return;
     setRoster(l);undoBar(`우리 반 명단을 ${l.length}명으로 저장했어요.`,()=>setRoster(old));}
 });
 ['rosterA','rosterB','rosterC'].forEach(i=>document.getElementById(i).addEventListener('change',e=>{if(!roster.length&&e.target.value.trim())toolList(e.target);}));
@@ -1833,14 +1902,14 @@ document.getElementById('pickBtn').addEventListener('click',()=>{
   let i=0,spins=14+Math.floor(Math.random()*8);
   const tick=setInterval(()=>{
     const name=pool[Math.floor(Math.random()*pool.length)];
-    pickStage.className='big roll';
+    pickStage.className='big roll';pickStage.style.fontSize='';
     pickStage.textContent=name;
     if(++i>=spins){
       clearInterval(tick);pickSpinning=false;
-      const win=pool[Math.floor(Math.random()*pool.length)];
-      pickStage.className='big winner';
-      pickStage.innerHTML='<small class="spark">✨</small> '+esc(win)+' <small class="spark">✨</small>';
-      if(noRep){drawn.push(win);store.set('drawn',drawn);}
+      const k=Math.max(1,Math.min(+document.getElementById('pickN').value||1,pool.length)),wins=sajaShuffle2(pool.slice()).slice(0,k);
+      pickStage.className='big winner';pickStage.style.fontSize=k>3?'.5em':k>1?'.66em':'';
+      pickStage.innerHTML=k>1?wins.map(esc).join(' · '):'<small class="spark">✨</small> '+esc(wins[0])+' <small class="spark">✨</small>';
+      if(noRep){drawn.push(...wins);store.set('drawn',drawn);}
       pickInfo();
     }
   },70);
@@ -1910,7 +1979,21 @@ document.querySelectorAll('.presets .btn').forEach(b=>b.addEventListener('click'
 let _wl=null;async function wake(on){try{if(on&&!_wl&&!document.hidden){_wl=await navigator.wakeLock.request('screen');_wl.addEventListener('release',()=>{_wl=null;});if(tInt===null&&!(typeof pomoInt!=='undefined'&&pomoInt)){_wl.release();}}else if(!on&&_wl&&!tInt&&!(typeof pomoInt!=='undefined'&&pomoInt))_wl.release();}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(tInt||(typeof pomoInt!=='undefined'&&pomoInt)))wake(true);});
 function stopTimer(){if(tInt){clearInterval(tInt);tInt=null;}wake(false);clock.classList.remove('warn');timerChip();}
+let tModeV='down',swAcc=0,swT0=0,swInt=null,swN=0;
+const swNow=()=>swAcc+(swInt?Date.now()-swT0:0),swFmt=ms=>{const t=Math.floor(ms/100),m=Math.floor(t/600),x=Math.floor(t/10)%60;return String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')+'.'+t%10;};
+function swDraw(){clock.textContent=swFmt(swNow());}
+function swStop(){if(swInt){swAcc=swNow();clearInterval(swInt);swInt=null;}swDraw();}
+document.getElementById('tMode').addEventListener('click',e=>{const v=e.target.dataset.v;if(!v||v===tModeV)return;stopTimer();swStop();tModeV=v;[...e.currentTarget.children].forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  document.getElementById('tDown').style.display=v==='down'?'':'none';document.getElementById('tUp').style.display=v==='up'?'':'none';clock.classList.remove('warn');clock.classList.toggle('sw',v==='up');if(v==='up')swDraw();else drawClock();applyZoom();});
+document.getElementById('swLap').addEventListener('click',()=>{if(!swNow())return;const d=document.createElement('span');d.className='orderchip';d.innerHTML=`<b>${++swN}</b>${swFmt(swNow())}`;document.getElementById('swLaps').appendChild(d);});
+document.getElementById('tUntilBtn').addEventListener('click',()=>{
+  const v=document.getElementById('tUntil').value;if(!/^\d\d:\d\d$/.test(v)){undoBar('끝낼 시각을 먼저 골라 주세요.');return;}
+  const n=new Date(),e=new Date(n.getFullYear(),n.getMonth(),n.getDate(),+v.slice(0,2),+v.slice(3),0),sec=Math.round((e-n)/1000);
+  if(sec<=0){undoBar('이미 지난 시각이에요.');return;}
+  stopTimer();tTotal=tLeft=sec;drawClock();document.getElementById('tStart').click();
+});
 document.getElementById('tStart').addEventListener('click',()=>{
+  if(tModeV==='up'){if(!swInt){swT0=Date.now();swInt=setInterval(swDraw,100);}return;}
   if(tInt)return;
   if(tLeft<=0)tLeft=tTotal; /* 끝난 뒤 [시작]을 누르면 같은 시간으로 다시 */
   if(tLeft<=0)return;
@@ -1922,8 +2005,8 @@ document.getElementById('tStart').addEventListener('click',()=>{
     if(tLeft<=0){tEnded=true;stopTimer();clock.textContent='끝!';beep();}
   },250);
 });
-document.getElementById('tPause').addEventListener('click',stopTimer);
-document.getElementById('tReset').addEventListener('click',()=>{stopTimer();tLeft=tTotal;drawClock();});
+document.getElementById('tPause').addEventListener('click',()=>{if(tModeV==='up')swStop();else stopTimer();});
+document.getElementById('tReset').addEventListener('click',()=>{if(tModeV==='up'){swStop();swAcc=0;swN=0;document.getElementById('swLaps').innerHTML='';swDraw();return;}stopTimer();tLeft=tTotal;drawClock();});
 let _ac=null;
 function beep(freq){
   try{
@@ -2691,6 +2774,7 @@ buildSajaDeck();
 /* ---------- 자리 바꾸기 ---------- */
 const rosterC=document.getElementById('rosterC');
 const seatGrid=document.getElementById('seatGrid'),deskBar=document.getElementById('deskBar');
+let seatLock=[],seatSel=-1,seatLockMode=false;
 function renderSeats(cols,arr){
   deskBar.style.display='block';
   seatGrid.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;
@@ -2698,8 +2782,9 @@ function renderSeats(cols,arr){
   let html='';
   for(let i=0;i<total;i++){
     const nm=arr[i];
-    html+=nm?`<div class="seat"><div class="no">${i+1}번 자리</div><div class="nm2">${esc(nm)}</div></div>`
-            :`<div class="seat empty"><div class="no">빈 자리</div><div class="nm2">—</div></div>`;
+    const lk=seatLock.includes(i)&&nm;
+    html+=nm?`<button type="button" class="seat${lk?' lock':''}" data-i="${i}" aria-label="${i+1}번 자리 ${esc(nm)}${lk?' 고정됨':''}"><div class="no">${lk?'🔒 ':''}${i+1}번 자리</div><div class="nm2">${esc(nm)}</div></button>`
+            :`<button type="button" class="seat empty" data-i="${i}" aria-label="${i+1}번 빈 자리"><div class="no">빈 자리</div><div class="nm2">—</div></button>`;
   }
   seatGrid.innerHTML=html;
 }
@@ -2707,14 +2792,57 @@ document.getElementById('seatBtn').addEventListener('click',()=>{
   const list=toolList(rosterC);
   if(!list.length){document.getElementById('seatHint').textContent='명단을 먼저 입력해 주세요.';return;}
   const cols=Math.max(2,Math.min(10,parseInt(document.getElementById('seatCols').value)||5));
-  const arr=sajaShuffle2(list.slice()),old=store.get('seat',null,v=>isObj(v)&&isArr(v.arr)&&v.arr.length>0);
+  const old=store.get('seat',null,v=>isObj(v)&&isArr(v.arr)&&v.arr.length>0);
+  /* 고정한 자리는 그대로 두고 나머지만 섞음 */
+  const rest=list.slice(),fixed={};
+  if(old)(isArr(old.lock)?old.lock:[]).forEach(i=>{const k=rest.indexOf(old.arr[i]);if(old.arr[i]&&k>=0){rest.splice(k,1);fixed[i]=old.arr[i];}});
+  const sh=sajaShuffle2(rest),arr=[],last=Math.max(-1,...Object.keys(fixed).map(Number));
+  for(let i=0;sh.length||i<=last;i++)arr[i]=fixed[i]!==undefined?fixed[i]:(sh.shift()||'');
+  seatLock=Object.keys(fixed).map(Number);seatSel=-1;
   renderSeats(cols,arr);
-  document.getElementById('seatHint').textContent=`총 ${arr.length}명 · 한 줄 ${cols}자리`;
-  store.set('seat',{cols,arr});
+  document.getElementById('seatHint').textContent=`총 ${list.length}명 · 한 줄 ${cols}자리`+(seatLock.length?` · 고정 ${seatLock.length}자리`:'')+' · 두 자리를 차례로 누르면 서로 바뀌어요';
+  store.set('seat',{cols,arr,lock:seatLock});
   if(old)undoBar('자리를 새로 섞었어요.',()=>{store.set('seat',old);seatShow();document.getElementById('seatHint').textContent='이전 자리로 되돌렸어요.';});
 });
-function seatShow(){const s=store.get('seat',null,v=>isObj(v)&&isArr(v.arr));if(s&&s.arr.length){const c=Math.max(2,Math.min(10,parseInt(s.cols)||5));document.getElementById('seatCols').value=c;renderSeats(c,s.arr);}}
+function seatShow(){const s=store.get('seat',null,v=>isObj(v)&&isArr(v.arr));if(s&&s.arr.length){seatLock=isArr(s.lock)?s.lock.filter(i=>Number.isInteger(i)&&i>=0&&i<200):[];seatSel=-1;const c=Math.max(2,Math.min(10,parseInt(s.cols)||5));document.getElementById('seatCols').value=c;renderSeats(c,s.arr);}}
 seatShow();
+seatGrid.addEventListener('click',e=>{
+  const el=e.target.closest('.seat');if(!el)return;const i=+el.dataset.i,s=store.get('seat',null,v=>isObj(v)&&isArr(v.arr));if(!s)return;
+  const cols=Math.max(2,Math.min(10,parseInt(s.cols)||5)),hint=document.getElementById('seatHint');
+  if(seatLockMode){if(!s.arr[i])return;seatLock=seatLock.includes(i)?seatLock.filter(x=>x!==i):seatLock.concat(i);s.lock=seatLock;store.set('seat',s);renderSeats(cols,s.arr);hint.textContent=`고정 ${seatLock.length}자리 · 고정한 자리는 섞어도 그대로예요.`;return;}
+  if(seatSel<0){if(!s.arr[i]){hint.textContent='먼저 옮길 친구의 자리를 눌러 주세요.';return;}seatSel=i;el.classList.add('sel');hint.textContent=`${s.arr[i]} 자리를 골랐어요. 바꿀 자리를 눌러 주세요. (같은 자리를 다시 누르면 취소)`;return;}
+  if(seatSel===i){seatSel=-1;el.classList.remove('sel');hint.textContent='';return;}
+  const a=seatSel,old=snap(s);seatSel=-1;
+  while(s.arr.length<=Math.max(a,i))s.arr.push('');
+  [s.arr[a],s.arr[i]]=[s.arr[i],s.arr[a]];
+  const la=seatLock.includes(a),li=seatLock.includes(i);seatLock=seatLock.filter(x=>x!==a&&x!==i);if(la)seatLock.push(i);if(li)seatLock.push(a);
+  while(s.arr.length&&!s.arr[s.arr.length-1])s.arr.pop();
+  s.lock=seatLock;store.set('seat',s);renderSeats(cols,s.arr);hint.textContent='두 자리를 바꿨어요.';
+  undoBar('두 자리를 바꿨어요.',()=>{store.set('seat',old);seatShow();});
+});
+document.getElementById('seatLockBtn').addEventListener('click',e=>{seatLockMode=!seatLockMode;seatSel=-1;e.target.classList.toggle('on',seatLockMode);e.target.setAttribute('aria-pressed',seatLockMode);seatGrid.classList.toggle('locking',seatLockMode);seatGrid.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));
+  document.getElementById('seatHint').textContent=seatLockMode?'고정할 자리를 눌러 주세요. 다 골랐으면 [🔒 자리 고정]을 다시 눌러 끝내요.':'';});
+/* ---------- 인쇄 ---------- */
+function printOut(title,html){const a=document.getElementById('printArea');a.innerHTML=`<h1>${esc(title)}</h1>`+html;try{window.print();}catch(e){undoBar('이 화면에서는 인쇄할 수 없어요.');}}
+addEventListener('afterprint',()=>{document.getElementById('printArea').innerHTML='';});
+const printHead=()=>`${cfg.grade?cfg.grade+'학년 ':''}${cfg.cls?cfg.cls+'반 ':''}`;
+document.getElementById('seatPrint').addEventListener('click',()=>{
+  const s=store.get('seat',null,v=>isObj(v)&&isArr(v.arr)&&v.arr.length>0);if(!s){undoBar('먼저 자리를 섞어 주세요.');return;}
+  const c=Math.max(2,Math.min(10,parseInt(s.cols)||5)),rows=Math.ceil(s.arr.length/c);let h='<div class="pdesk">칠판 · 교탁</div><table class="pseat">';
+  for(let r=0;r<rows;r++){h+='<tr>';for(let k=0;k<c;k++){const n=s.arr[r*c+k];h+=`<td>${n?esc(n):''}</td>`;}h+='</tr>';}
+  printOut(printHead()+'자리표',h+'</table>');
+});
+document.getElementById('groupPrint').addEventListener('click',()=>{
+  const g=store.get('groups',null,groupsOk);if(!g){undoBar('먼저 모둠을 만들어 주세요.');return;}
+  printOut(printHead()+'모둠표','<div class="pgroups">'+g.map((l,i)=>`<div class="pgroup"><h2>${i+1}모둠 (${l.length}명)</h2><ul>${l.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>`).join('')+'</div>');
+});
+/* 모둠 → 점수판 */
+document.getElementById('groupToScore').addEventListener('click',()=>{
+  const g=store.get('groups',null,groupsOk);if(!g){undoBar('먼저 모둠을 만들어 주세요.');return;}
+  const old=snap(teams);teams=g.map((_,i)=>({name:(i+1)+'모둠',pts:0,color:teamColors[i%teamColors.length]}));renderTeams();
+  document.body.classList.remove('home');setFold(false);[...tabs].find(t=>t.dataset.p==='score').click();
+  undoBar(`점수판을 ${g.length}개 모둠으로 새로 만들었어요.`,()=>{teams=old;renderTeams();});
+});
 
 /* ---------- 투표 · 설문 ---------- */
 let vote=store.get('vote',null,v=>isObj(v)&&isArr(v.opts)&&v.opts.every(o=>isObj(o)&&typeof o.c==='number')),voteModeV='ox';
@@ -2736,12 +2864,24 @@ function renderVote(){
     const col=colors[i%colors.length];
     const row=document.createElement('div');row.className='voteopt';
     row.innerHTML=`<button class="btn vbtn" style="background:${col};${col==='var(--yellow)'?'color:var(--ink);':''}" data-vp="${i}">${esc(o.t)}</button>
-      <div class="votebar"><i style="width:${Math.round(o.c/max*100)}%;background:${col}"></i></div>
-      <div class="votecnt">${o.c}</div>
+      <div class="votebar"><i style="width:${vote.hide?0:Math.round(o.c/max*100)}%;background:${col}"></i></div>
+      <div class="votecnt">${vote.hide?'?':o.c}</div>
       <button class="btn ghost sm" data-m="${i}">−1</button>`;
     voteList.appendChild(row);
   });
+  const tot=vote.opts.reduce((a,o)=>a+o.c,0),hb=document.getElementById('voteHide');
+  hb.textContent=vote.hide?'👀 결과 공개':'🙈 결과 가리기';hb.setAttribute('aria-pressed',!!vote.hide);
+  document.getElementById('voteSum').textContent=`모두 ${tot}표`+(roster.length?` · 우리 반 ${roster.length}명`:'')+(vote.hide?' · 결과를 가려 두었어요':'');
 }
+document.getElementById('voteHide').addEventListener('click',()=>{if(!vote){undoBar('먼저 투표를 시작해 주세요.');return;}vote.hide=!vote.hide;store.set('vote',vote);renderVote();});
+document.getElementById('voteGraph').addEventListener('click',()=>{
+  if(!vote||!vote.opts.some(o=>o.c)){undoBar('표가 하나도 없어요.');return;}
+  const tab=[...tabs].find(t=>t.dataset.p==='graph');if(!tab||tab.classList.contains('gx')){undoBar('이 학년 메뉴에는 그래프 도구가 없어요. 학습 도우미에서 [전체]를 눌러 주세요.');return;}
+  const old={t:$id('grT').value,d:$id('grD').value};
+  $id('grT').value=(vote.q||'투표 결과').slice(0,40);$id('grD').value=vote.opts.map(o=>o.t.replace(/\s*[👍👎]/gu,'').replace(/\d/g,'').trim()+' '+o.c).join('\n');
+  store.set('graph',{t:$id('grT').value,d:$id('grD').value});document.body.classList.remove('home');setFold(false);tab.click();grDraw();
+  undoBar('투표 결과를 그래프로 보냈어요.',()=>{$id('grT').value=old.t;$id('grD').value=old.d;store.set('graph',old);grDraw();});
+});
 voteList.addEventListener('click',e=>{
   const p=e.target.dataset.vp,m=e.target.dataset.m;
   if(p!=null)vote.opts[p].c++;
@@ -2756,7 +2896,7 @@ document.getElementById('voteStart').addEventListener('click',()=>{
     undoBar('보기를 2개 이상 입력해 주세요.');return;
   }
   const old=vote&&vote.opts.some(o=>o.c)?vote:null;
-  vote={q,opts:names.map(t=>({t,c:0}))};
+  vote={q,opts:names.map(t=>({t,c:0})),hide:!!(vote&&vote.hide)};
   store.set('vote',vote);renderVote();
   if(old)undoBar('새 투표를 시작했어요.',()=>{vote=old;store.set('vote',vote);renderVote();});
 });
@@ -3266,7 +3406,7 @@ document.getElementById('lunchRange').addEventListener('click',()=>{
 });
 /* 자정이 지나면 '오늘' 표시 자동 갱신 */
 let _lastDay=lToday();
-setInterval(()=>{const t=lToday();if(t!==_lastDay){if(lunchView===_lastDay)lunchView=t;_lastDay=t;if(document.getElementById('lunch').classList.contains('on'))renderLunch();renderDdays();renderGrad();}},60000);
+setInterval(()=>{const t=lToday();if(t!==_lastDay){if(lunchView===_lastDay)lunchView=t;_lastDay=t;if(document.getElementById('lunch').classList.contains('on'))renderLunch();renderDdays();renderGrad();if(absent.length){absent=[];store.set('absent',{d:t,n:[]});rosterChanged();pickInfo();}}},60000);
 lNormalize();renderLunch();
 
 /* ========== 우리 반 구슬 모으기 ========== */
@@ -3720,6 +3860,15 @@ $id('bkMake').addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText($id('bkText').value);$id('bkMsg').textContent='복사했어요.';}catch(e){$id('bkMsg').textContent='위 글을 길게 눌러(또는 Ctrl+C) 직접 복사해 주세요.';}
 });
 function finish(msg){store.lock=true;ask(msg,{only:true}).then(()=>location.reload());}
+$id('bkFile').addEventListener('click',async()=>{
+  const o={};try{for(const k of Object.keys(localStorage))if(k.startsWith('m65_'))o[k.slice(4)]=localStorage.getItem(k);}catch(e){$id('bkMsg').textContent='이 브라우저는 저장이 막혀 있어 백업을 만들 수 없어요.';return;}
+  const b=new Blob([JSON.stringify({classroom:1,data:o})],{type:'application/json'}),fn='classroom-backup-'+lToday().replace(/-/g,'')+'.json';
+  try{if(_dl){await _dl.save({filename:fn,data:b});}else{const a=document.createElement('a');a.download=fn;a.href=URL.createObjectURL(b);document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);}
+    $id('bkMsg').textContent='백업 파일('+fn+')을 저장했어요. 학생 이름이 들어 있으니 다른 사람에게 보내지 마세요. 공용 컴퓨터라면 옮긴 뒤 내려받기 폴더에서 지워 주세요.';}catch(e){$id('bkMsg').textContent='파일로 저장하지 못했어요. [백업 만들어 복사]를 써 주세요.';}
+});
+$id('bkOpen').addEventListener('click',()=>$id('bkPick').click());
+$id('bkPick').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>6e6){$id('bkMsg').textContent='파일이 너무 커요. 백업 파일이 맞는지 확인해 주세요.';return;}
+  try{$id('bkText').value=await f.text();}catch(_){$id('bkMsg').textContent='파일을 읽지 못했어요.';return;}$id('bkLoad').click();});
 $id('bkLoad').addEventListener('click',async()=>{
   let d;try{const j=JSON.parse($id('bkText').value.trim());if(j.classroom!==1)throw 0;d=Object.entries(j.data).filter(([k,v])=>/^[A-Za-z0-9]{1,20}$/.test(k)&&typeof v==='string');d.forEach(x=>JSON.parse(x[1]));if(!d.length)throw 0;}catch(e){$id('bkMsg').textContent='백업 글이 올바르지 않아요. 처음부터 끝까지 붙여 넣었는지 확인해 주세요.';return;}
   if(!await ask('지금 이 브라우저에 저장된 내용을 백업 내용으로 바꿀까요?'))return;
@@ -3729,7 +3878,7 @@ $id('bkLoad').addEventListener('click',async()=>{
 });
 $id('cfReset').addEventListener('click',async()=>{
   if(!await ask('명단과 기록을 모두 지우고 새로 시작할까요? 되돌릴 수 없어요. 필요하면 먼저 백업해 주세요.'))return;
-  try{['roster','seat','praise','teams','vote','jar','lunch','todos','ddays','gradTexts','gradText','cfg','lv','seen','tab','home','boardText','ladderBot','graph','meals','drawn','groups','bingo','focusText','timer','zoom'].forEach(k=>localStorage.removeItem('m65_'+k));}catch(e){}
+  try{['roster','seat','praise','teams','vote','jar','lunch','todos','ddays','gradTexts','gradText','cfg','lv','seen','tab','home','boardText','ladderBot','graph','meals','drawn','groups','bingo','focusText','timer','zoom','absent','tt'].forEach(k=>localStorage.removeItem('m65_'+k));}catch(e){}
   finish('새 학년 준비가 됐어요. 화면이 그대로면 새로고침해 주세요.');
 });
 applyLevel();
@@ -3867,6 +4016,8 @@ const SYNC={
   vote:()=>{vote=store.get('vote',null,v=>isObj(v)&&isArr(v.opts));renderVote();},
   praise:()=>{praise=store.get('praise',{},isObj);renderPraise();},
   seat:seatShow,
+  tt:()=>{tt=ttGet();ttDraw();ttHome();},
+  absent:()=>{const a=store.get('absent',null,v=>isObj(v)&&isArr(v.n));absent=a&&a.d===_today0()?a.n:[];rosterChanged();pickInfo();},
   bingo:()=>{const b=store.get('bingo',null,isObj);if(b){bingo=b;renderBingo();}},
   todos:()=>{todos=store.get('todos',[],isArr);renderTodos();},
   ddays:()=>{ddays=store.get('ddays',[],isArr).filter(x=>x&&/^20\d\d-\d\d-\d\d$/.test(x.d));renderDdays();renderGrad();},
@@ -3889,6 +4040,70 @@ if(document.fonts&&document.fonts.ready){document.fonts.ready.then(_fontFit);if(
 /* 타이머가 끝날 때 소리가 나도록 첫 터치 때 소리를 준비 */
 addEventListener('pointerdown',()=>{try{if(!_ac)_ac=new (window.AudioContext||window.webkitAudioContext)();if(_ac.state==='suspended')_ac.resume();}catch(e){}},{once:true});
 if(!_savedCfg&&!_oldUser&&!store.get('seen',false))openSet(true);
+
+/* ---------- 오늘 결석 창 ---------- */
+document.querySelectorAll('[data-rload]').forEach(b=>{if(b.dataset.rload==='rosterC'||b.dataset.rload==='rosterD')return;const x=document.createElement('button');x.type='button';x.className='btn ghost sm';x.dataset.abs='1';x.textContent='🙋 오늘 결석';b.parentNode.insertBefore(x,b);});
+(function(){
+  const dlg=document.getElementById('absDlg'),box=document.getElementById('absChips');let cur=[];
+  function draw(){const left=cur.slice();box.innerHTML=roster.length?roster.map((n,i)=>{const k=left.indexOf(n),on=k>=0;if(on)left.splice(k,1);return `<button type="button" class="abschip${on?' on':''}" data-i="${i}" aria-pressed="${on}">${esc(n)}</button>`;}).join(''):'<p class="hint">먼저 우리 반 명단을 넣어 주세요.</p>';}
+  document.addEventListener('click',e=>{if(e.target.dataset&&e.target.dataset.abs){cur=absent.filter(n=>roster.includes(n));draw();dlg.showModal();}});
+  box.addEventListener('click',e=>{const b=e.target.closest('.abschip');if(!b)return;const on=!b.classList.contains('on');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);cur=[...box.querySelectorAll('.abschip.on')].map(x=>roster[+x.dataset.i]);});
+  document.getElementById('absClear').addEventListener('click',()=>{cur=[];draw();});
+  document.getElementById('absOk').addEventListener('click',()=>{dlg.close();const old=absent.slice();setAbsent(cur);undoBar(cur.length?`오늘 결석 ${cur.length}명을 뺐어요.`:'모두 출석으로 바꿨어요.',()=>setAbsent(old));});
+  absentLabel();
+})();
+
+/* ---------- 시간표 ---------- */
+const TT_T=['09:00','09:50','10:40','11:30','13:00','13:50','14:40'],TT_D=['월','화','수','목','금'];
+function ttGet(){const v=store.get('tt',null,isObj)||{};const g=isArr(v.g)?v.g:[];
+  return {g:TT_D.map((_,d)=>TT_T.map((_,p)=>isArr(g[d])&&typeof g[d][p]==='string'?g[d][p].slice(0,12):'')),t:TT_T.map((x,p)=>isArr(v.t)&&/^\d\d:\d\d$/.test(v.t[p])?v.t[p]:x),len:Math.max(20,Math.min(60,parseInt(v.len)||40)),on:v.on!==false};}
+let tt=ttGet();
+function ttSave(){store.set('tt',tt);ttHome();}
+function ttDraw(){
+  const td=new Date().getDay()-1;
+  $id('ttTab').innerHTML='<tr><th>교시</th><th>시작</th>'+TT_D.map((d,i)=>`<th${i===td?' class="today"':''}>${d}</th>`).join('')+'</tr>'+
+    TT_T.map((_,p)=>`<tr><th>${p+1}</th><td><input type="time" data-tp="${p}" value="${tt.t[p]}" aria-label="${p+1}교시 시작 시각"></td>`+TT_D.map((d,i)=>`<td${i===td?' class="today"':''}><input type="text" maxlength="12" data-d="${i}" data-p="${p}" value="${esc(tt.g[i][p])}" aria-label="${d}요일 ${p+1}교시"></td>`).join('')+'</tr>').join('');
+  $id('ttLen').value=tt.len;$id('ttOn').checked=tt.on;
+}
+$id('ttTab').addEventListener('input',e=>{const t=e.target;if(t.dataset.tp!=null){if(/^\d\d:\d\d$/.test(t.value))tt.t[+t.dataset.tp]=t.value;}else if(t.dataset.d!=null)tt.g[+t.dataset.d][+t.dataset.p]=t.value.trim().slice(0,12);ttSave();});
+$id('ttLen').addEventListener('change',e=>{tt.len=Math.max(20,Math.min(60,parseInt(e.target.value)||40));e.target.value=tt.len;ttSave();});
+$id('ttOn').addEventListener('change',e=>{tt.on=e.target.checked;ttSave();applyZoom();});
+$id('ttClear').addEventListener('click',()=>{if(!tt.g.some(r=>r.some(Boolean)))return;const old=snap(tt);tt.g=TT_D.map(()=>TT_T.map(()=>''));ttSave();ttDraw();undoBar('시간표를 모두 비웠어요.',()=>{tt=old;ttSave();ttDraw();});});
+const ttMin=x=>+x.slice(0,2)*60+ +x.slice(3);
+function ttHome(){
+  const el=$id('homeTt'),n=new Date(),d=n.getDay()-1,row=d>=0&&d<5?tt.g[d]:null,was=el.style.display;
+  let last=-1;if(row)row.forEach((x,i)=>{if(x)last=i;});
+  if(!tt.on||last<0){el.style.display='none';if(was!=='none'&&document.body.classList.contains('home'))applyZoom();return;}
+  const now=n.getHours()*60+n.getMinutes();let cur=-1,msg='';
+  for(let p=0;p<=last;p++){const a=ttMin(tt.t[p]),b=a+tt.len;
+    if(now>=a&&now<b){cur=p;msg=row[p]?`지금 ${p+1}교시 · ${b-now}분 남음`:'';break;}
+    if(now<a){if(row[p]&&a-now<=90)msg=p===0?`1교시 시작까지 ${a-now}분`:`${a-now>=30?'점심·쉬는 시간':'쉬는 시간'} · ${p+1}교시까지 ${a-now}분`;break;}
+    if(p===last)msg='오늘 수업 끝';}
+  $id('homeTtTxt').innerHTML=row.slice(0,last+1).map((x,p)=>`<span class="ttp${p===cur?' now':''}"><i>${p+1}</i>${esc(x||'—')}</span>`).join('');
+  $id('homeTtNow').textContent=msg;el.style.display='';
+  if(was==='none'&&document.body.classList.contains('home'))applyZoom();
+}
+$id('homeTt').addEventListener('click',()=>{document.body.classList.remove('home');setFold(false);[...tabs].find(t=>t.dataset.p==='tt').click();});
+setInterval(()=>{if(!document.hidden)ttHome();},20000);
+$id('ttNeis').addEventListener('click',async()=>{
+  const msg=$id('ttMsg'),G=cfg.grade,C=String(cfg.cls||'').replace(/반$/,'').trim();
+  if(ON_CLAUDE){msg.textContent='이 웹 링크에서는 나이스에 접속할 수 없어요. 내려받은 파일이나 공개 주소에서 써 주세요.';return;}
+  if(!cfg.school||!G||!C){msg.textContent='먼저 [⚙️ 설정]에서 학년, 반, 학교를 넣어 주세요.';return;}
+  const mon=mealMon(mealWeekday(lToday())),b=$id('ttNeis');b.disabled=true;msg.textContent='불러오는 중이에요…';
+  try{
+    const rs=await Promise.all(TT_T.map((_,p)=>neis('elsTimetable',{ATPT_OFCDC_SC_CODE:cfg.school.o,SD_SCHUL_CODE:cfg.school.c,GRADE:G,CLASS_NM:C,PERIO:p+1,TI_FROM_YMD:mon.replace(/-/g,''),TI_TO_YMD:lAdd(mon,4).replace(/-/g,'')})));
+    const g=TT_D.map(()=>TT_T.map(()=>''));let cnt=0;
+    rs.forEach(r=>r.rows.forEach(x=>{const y=String(x.ALL_TI_YMD||''),dk=y.slice(0,4)+'-'+y.slice(4,6)+'-'+y.slice(6,8),p=parseInt(x.PERIO)-1,nm=typeof x.ITRT_CNTNT==='string'?x.ITRT_CNTNT.replace(/<[^>]*>/g,'').trim().slice(0,12):'';
+      for(let d=0;d<5;d++)if(lAdd(mon,d)===dk&&p>=0&&p<TT_T.length&&nm){g[d][p]=nm;cnt++;}}));
+    if(!cnt){ /* 반 이름이 숫자가 아닌 학교: 나이스에 올라 있는 반 이름을 찾아 알려 줌 */
+      let names=[];try{for(let d=0;d<5&&!names.length;d++){const y=lAdd(mon,d).replace(/-/g,''),r=await neis('elsTimetable',{ATPT_OFCDC_SC_CODE:cfg.school.o,SD_SCHUL_CODE:cfg.school.c,GRADE:G,PERIO:1,TI_FROM_YMD:y,TI_TO_YMD:y});names=[...new Set(r.rows.map(x=>String(x.CLASS_NM||'').trim().slice(0,10)).filter(Boolean))];}}catch(_){}
+      msg.textContent=names.length&&!names.includes(C)?`나이스에는 ${G}학년 반 이름이 "${names.join('", "')}"${names.length>=5?' 등':''}(으)로 올라 있어요. [⚙️ 설정]의 반 칸에 같은 이름을 넣고 다시 눌러 주세요.`:'나이스에 이번 주 시간표가 없어요. 방학이거나 학교가 아직 올리지 않았을 수 있어요. 직접 넣어 주세요.';return;}
+    const old=snap(tt);tt.g=g;ttSave();ttDraw();msg.textContent=`이번 주(${lLabel(mon)}부터) 시간표 ${cnt}칸을 불러왔어요. 다른 주에는 과목이 다를 수 있어요.`;
+    if(old.g.some(r=>r.some(Boolean)))undoBar('시간표를 나이스 자료로 바꿨어요.',()=>{tt=old;ttSave();ttDraw();});
+  }catch(e){msg.textContent='시간표를 불러오지 못했어요. 인터넷 연결을 확인하거나 직접 넣어 주세요.';}
+  finally{b.disabled=false;}
+});
+ttDraw();ttHome();
 </script>
 </body>
 </html>
