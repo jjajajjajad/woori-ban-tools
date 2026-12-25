@@ -185,7 +185,7 @@
   /* scoreboard */
   .teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(236px,100%),1fr));gap:14px;margin-top:16px;}
   .team{border:3px solid var(--ink);border-radius:20px;padding:14px;text-align:center;background:#FFFDF8;position:relative;}
-  .team .nm{font-family:'Jua',sans-serif;font-size:17px;color:#fff;border-radius:10px;padding:3px 8px;display:inline-block;margin-bottom:8px;}
+  .team .nm{font-family:'Jua',sans-serif;font-size:17px;color:#fff;border-radius:10px;padding:3px 8px;display:inline-block;margin-bottom:8px;max-width:calc(100% - 64px);overflow-wrap:anywhere;}
   .team .pts{font-family:'Black Han Sans','Do Hyeon',sans-serif;font-size:58px;line-height:1;}
   .team .ctrls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px;} .team .ctrls .btn{padding:0 2px;height:48px;font-size:18px;}
   .team .x{position:absolute;top:6px;right:8px;border:none;background:none;font-size:20px;min-width:36px;min-height:36px;cursor:pointer;color:#6B6253;}
@@ -342,7 +342,7 @@
   .key{width:44px;height:46px;font-family:'Jua',sans-serif;font-size:17px;border:3px solid var(--ink);border-radius:10px;background:#fff;cursor:pointer;box-shadow:2px 2px 0 rgba(33,30,26,.18);}
   .key:disabled{opacity:.25;box-shadow:none;cursor:default;}
   /* D-day */
-  .dnum{font-family:'Black Han Sans','Do Hyeon',sans-serif;font-size:44px;line-height:1.05;}
+  .dnum{font-family:'Black Han Sans','Do Hyeon',sans-serif;font-size:44px;line-height:1.05;white-space:nowrap;}
   .dday-date{color:var(--sub);font-size:16px;margin-top:4px;}
 
   /* 스티커판 (가로형 카드로 30명도 한 화면) */
@@ -399,7 +399,7 @@
     align-items:center;justify-content:center;text-align:center;cursor:pointer;padding:20px;}
   .focusov.on{display:flex;}
   .focusov .n{font-family:'Black Han Sans','Jua',sans-serif;font-size:min(40vh,300px);line-height:1;color:var(--yellow);}
-  .focusov .m{font-family:'Black Han Sans','Jua',sans-serif;font-size:min(9vw,84px);line-height:1.25;word-break:keep-all;white-space:pre-wrap;}
+  .focusov .m{font-family:'Black Han Sans','Jua',sans-serif;font-size:min(9vw,84px);line-height:1.25;word-break:keep-all;white-space:pre-wrap;max-width:94vw;overflow-wrap:anywhere;}
   .focusov .h{font-family:'Jua',sans-serif;font-size:20px;color:#bdb3a0;margin-top:26px;}
   @media (max-width:760px){.focusbtn{width:46px;height:46px;font-size:20px;top:10px;right:64px;}}
 
@@ -539,6 +539,8 @@
   #saveBar{bottom:auto;top:14px;background:#A8231A;}
   .tchip{position:fixed;left:14px;bottom:14px;z-index:60;display:none;zoom:var(--z,1);font-family:'Jua',sans-serif;font-size:24px;border:3px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);padding:8px 16px;cursor:pointer;box-shadow:3px 3px 0 rgba(33,30,26,.22);}
   .tchip.on{display:block;} .tchip.end{background:var(--red);color:#fff;}
+  .fitfix{position:fixed;right:14px;bottom:14px;z-index:70;display:none;font-family:'Jua',sans-serif;font-size:22px;border:3px solid var(--ink);border-radius:14px;background:var(--yellow);color:var(--ink);padding:8px 16px;min-height:48px;cursor:pointer;box-shadow:3px 3px 0 rgba(33,30,26,.22);}
+  .fitfix.on{display:block;}
   .rbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;} .rbar p{flex:1 1 100%;margin:0;} .rbar .btn{font-size:15px;padding:8px 11px;}
   .fr{display:inline-flex;flex-direction:column;vertical-align:middle;line-height:1.05;margin:0 .12em;} .fr i{font-style:normal;border-bottom:5px solid var(--ink);padding:0 .15em .05em;} .fr b{font-weight:inherit;padding:.05em .15em 0;}
   /* 받침 ㅂ·ㅍ, ㅐ·ㅔ가 또렷하게 구별되는 글꼴 */
@@ -583,7 +585,7 @@
     body.autofit.navfolded:not(.home) .navfold{position:static;}
     body.autofit.navfolded:not(.home) .card{padding:14px 22px 16px;}
     body.autofit.navfolded:not(.home) .card>h2{margin-bottom:12px;text-align:left;padding-right:calc(214px * var(--fk,1) / var(--z,1) + 110px);line-height:1.35;min-height:calc(66px * var(--fk,1) / var(--z,1));}
-    body.autofit.navfolded:not(.home) #undoBar{top:calc(12px / var(--z,1));bottom:auto;padding:4px 8px 4px 14px;}
+    body.autofit.navfolded:not(.home) #undoBar{zoom:var(--uz,var(--z,1));top:calc(12px / var(--uz,var(--z,1)));bottom:auto;padding:4px 8px 4px 14px;left:calc(20px / var(--uz,var(--z,1)));transform:none;max-width:calc((100vw - 214px * var(--fk,1) - 150px * var(--z,1) - 60px) / var(--uz,var(--z,1)) - var(--cw,0px));} /* 왼쪽 위 제목 줄에 둠: [☰ 메뉴] 버튼과 타이머 칩(--cw)을 가리지 않게 */
     body.autofit.navfolded:not(.home) .card>.sub:not(#mealSchool){display:none;}
     /* 명단 칸은 좁게, 결과는 넓고 크게 */
     #pick .side,#group .side,#seat .side,#order .side{grid-template-columns:190px minmax(0,1fr);}
@@ -611,7 +613,8 @@
     .signal{width:170px;} .lamp{width:104px;height:104px;} .signal-label{font-size:54px;min-height:64px;}
     #plSum{font-size:30px!important;} .hbox{width:60px;height:70px;font-size:52px;} .key{font-size:24px;} #crAsk{font-size:32px!important;}
   }
-  @media (min-width:1200px){
+  @media (min-width:1000px) and (max-width:1199px){body.autofit.navfolded:not(.home) .tchip{font-size:18px;border-width:2px;}}
+  @media (min-width:1000px){
     body.autofit.navfolded:not(.home) .tchip{left:auto;bottom:auto;top:calc(16px / var(--z,1));right:calc((214px * var(--fk,1) + 24px) / var(--z,1) + 100px);padding:4px 12px;}
   }
   @media (min-width:1000px) and (max-width:1199px){#todo .row,#score .row{flex-wrap:wrap;} #graph .side{grid-template-columns:240px minmax(0,1fr);} #graph .card{overflow:hidden;}}
@@ -709,6 +712,7 @@
 <div class="snack" id="undoBar" role="status"><span id="undoMsg"></span><button id="undoBtn">↩ 되돌리기</button><button class="x" id="undoX" aria-label="닫기">✕</button></div>
 <div class="snack" id="saveBar" role="alert"><span id="saveMsg"></span><button id="saveAct" style="display:none;">새로 불러오기</button><button class="x" id="saveX" aria-label="닫기">✕</button></div>
 <button class="tchip" id="tChip" aria-label="타이머로 가기"></button>
+<button class="fitfix" id="fitFix" title="화면 크기를 '자동 맞춤'으로 바꿔 한 화면에 다 보이게 해요">🔍 화면에 맞추기</button>
 <div class="wrap">
   <header>
     <button class="badge" id="badge" title="우리 반 설정"></button>
@@ -941,7 +945,7 @@
       <h2>🏆 모둠 점수판</h2>
       <p class="sub">모둠 이름을 더하고 점수를 매겨요. 1등에게 왕관이 떠요.</p>
       <div class="row">
-        <input type="text" id="teamName" placeholder="모둠 이름 (예: 1모둠)">
+        <input type="text" id="teamName" maxlength="12" placeholder="모둠 이름 (예: 1모둠)">
         <button class="btn yellow" id="addTeam" style="color:var(--ink)">모둠 추가</button>
         <button class="btn ghost sm" id="resetScore">점수 0으로</button>
       </div>
@@ -1478,7 +1482,7 @@
       <h2>📅 D-day 카운트다운</h2>
       <p class="sub">졸업식, 현장학습, 시험 날짜까지 며칠 남았는지 보여줘요. 자동 저장돼요.</p>
       <div class="row">
-        <input id="ddayName" type="text" placeholder="예) 졸업식" style="width:180px;">
+        <input id="ddayName" type="text" maxlength="16" placeholder="예) 졸업식" style="width:180px;">
         <input id="ddayDate" type="date" min="2000-01-01" max="2099-12-31" style="width:170px;">
         <button class="btn blue" id="ddayAdd">추가</button>
       </div>
@@ -1664,6 +1668,7 @@
         <label class="row" style="margin:0;gap:6px;font-size:17px;"><input type="checkbox" id="dutyAuto" style="width:auto;"> 매주 월요일에 자동으로 돌리기</label>
         <button class="btn ghost sm" id="dutyPrint">🖨️ 인쇄</button>
       </div>
+      <p class="hint" style="margin:6px 0 0;">[한 칸 돌리기 ▶]를 누르면 친구들이 모두 한 칸씩 다음 역할로 옮겨 가요. 마지막 역할을 하던 친구는 첫 역할로 가거나 쉬어요.</p>
       <div class="dutygrid" id="dutyOut"></div>
       <p class="hint" id="dutyRest" style="font-size:19px;"></p>
       </div></div>
@@ -1722,7 +1727,7 @@
         </div>
         <div class="row" style="margin-top:10px;">
           <label style="margin:0;">🔔 집중 신호 문구</label>
-          <input type="text" id="focusText" placeholder="예) 눈은 선생님, 입은 쉿!" style="width:320px;">
+          <input type="text" id="focusText" maxlength="40" placeholder="예) 눈은 선생님, 입은 쉿!" style="width:320px;">
         </div>
         <p class="hint" id="jarHist"></p>
       </details>
@@ -1896,7 +1901,7 @@
 <dialog id="absDlg" aria-labelledby="absT"><h2 id="absT" style="margin:0 0 6px;">🙋 오늘 결석</h2>
   <p class="hint" style="margin:0 0 10px;">결석한 친구를 누르면 이름뽑기·모둠·순서·돌림판·사다리에서 오늘 하루 빠져요. 내일은 자동으로 풀려요. 자리표, 스티커판, 1인1역은 그대로예요. 순서·돌림판·사다리의 명단 칸을 직접 고쳤다면 그 칸에서는 빠지지 않으니 직접 지워 주세요.</p>
   <div class="abschips" id="absChips"></div>
-  <div class="row" style="justify-content:flex-end;margin-top:14px;"><button type="button" class="btn ghost sm" id="absClear">모두 출석</button><button type="button" class="btn green sm" id="absOk">확인</button></div>
+  <div class="row" style="justify-content:flex-end;margin-top:14px;"><span class="hint" id="absNote" role="status" style="margin:0 auto 0 0;">고른 뒤 [확인]을 눌러야 저장돼요.</span><button type="button" class="btn ghost sm" id="absClear">모두 출석</button><button type="button" class="btn green sm" id="absOk">확인</button></div>
 </dialog>
 <div id="printArea" aria-hidden="true"></div>
 <dialog id="setDlg" aria-labelledby="setTitle">
@@ -1916,7 +1921,7 @@
   <div class="row"><select id="cfArea" style="width:auto;" aria-label="지역"><option value="">전국</option><option value="B10">서울</option><option value="C10">부산</option><option value="D10">대구</option><option value="E10">인천</option><option value="F10">광주</option><option value="G10">대전</option><option value="H10">울산</option><option value="I10">세종</option><option value="J10">경기</option><option value="K10">강원</option><option value="M10">충북</option><option value="N10">충남</option><option value="P10">전북</option><option value="Q10">전남</option><option value="R10">경북</option><option value="S10">경남</option><option value="T10">제주</option></select><input id="cfSchool" type="text" maxlength="30" placeholder="학교 이름 예) ○○초등학교" style="flex:1 1 200px;width:auto;" aria-label="학교 이름"><button type="button" class="btn blue sm" id="cfSchoolFind">찾기</button></div>
   <div id="cfSchoolList" role="status"></div>
   <div class="row"><span id="cfSchoolNow"></span><button type="button" class="btn ghost sm" id="cfSchoolX">지우기</button></div>
-  <p class="hint" style="margin-top:4px;">학교 이름과 학교 코드는 급식을 찾을 때 나이스에 전달돼요. 학생 이름은 보내지 않아요.</p></div>
+  <p class="hint" style="margin-top:4px;">학교를 고르지 않아도 [급식 메뉴 보이기]를 켜 두면 급식메뉴 도구에서 [직접 입력]으로 쓸 수 있어요. 학교 이름과 학교 코드는 급식을 찾을 때 나이스에 전달돼요. 학생 이름은 보내지 않아요.</p></div>
   <div id="setMore">
   <details id="setTools"><summary>메뉴에 보일 도구 고르기</summary><div id="cfTools"></div></details>
   <details><summary>다른 컴퓨터로 옮기기 (백업)</summary>
@@ -1924,7 +1929,7 @@
     <textarea id="bkText" style="min-height:90px;" aria-label="백업 글"></textarea>
     <div class="row" style="margin-top:8px;"><button class="btn blue sm" id="bkMake">백업 만들어 복사</button><button class="btn ghost sm" id="bkLoad">불러오기</button><button class="btn ghost sm" id="bkFile">💾 파일로 저장</button><button class="btn ghost sm" id="bkOpen">📂 파일에서 불러오기</button><input type="file" id="bkPick" accept=".json,.txt,application/json,text/plain" style="display:none;"></div>
     <p class="hint" id="bkMsg"></p></details>
-  <details id="setReset"><summary>새 학년 시작하기</summary><p class="hint">명단과 모든 활동 기록, 직접 넣은 글과 자료, 우리 반 설정(학년, 반 이름, 학교, 보이는 도구)까지 지우고 처음부터 시작해요. 되돌릴 수 없으니 먼저 백업해 주세요.</p><button class="btn red sm" id="cfReset">모두 비우고 새로 시작</button></details>
+  <details id="setReset"><summary>새 학년 시작하기</summary><p class="hint">명단과 모든 활동 기록, 직접 넣은 글과 자료, 우리 반 설정(학년, 반 이름, 학교, 보이는 도구)까지 지우고 처음부터 시작해요. 되돌릴 수 없으니 먼저 백업해 주세요.</p><div class="row"><button type="button" class="btn blue sm" id="rsBackup">💾 먼저 백업 파일 저장</button><button class="btn red sm" id="cfReset">모두 비우고 새로 시작</button></div><p class="hint" id="rsMsg" role="status"></p></details>
   </div>
   <div class="row setfoot"><button class="btn ghost sm" id="setNo">닫기</button><button class="btn green" id="setYes">저장</button></div>
 </dialog>
@@ -1952,8 +1957,9 @@ let _udT;const snap=x=>JSON.parse(JSON.stringify(x));
 function undoBar(msg,fn){
   const b=document.getElementById('undoBar'),u=document.getElementById('undoBtn');clearTimeout(_udT);
   document.getElementById('undoMsg').textContent=msg;u.style.display=fn?'':'none';u.onclick=()=>{undoHide();fn();};
-  b.classList.add('on');_udT=setTimeout(undoHide,fn?20000:4000);
+  b.classList.add('on');undoFit();_udT=setTimeout(undoHide,fn?20000:4000);
 }
+function undoFit(){const c=document.getElementById('tChip'),R=document.documentElement,uz=parseFloat(R.style.getPropertyValue('--uz'))||1;R.style.setProperty('--cw',(c&&c.classList.contains('on')?Math.ceil(c.getBoundingClientRect().width/uz)+14:0)+'px');}
 function undoHide(){clearTimeout(_udT);document.getElementById('undoBar').classList.remove('on');}
 document.getElementById('undoX').addEventListener('click',undoHide);
 /* '이에요/예요'를 끝소리에 맞게. 분수는 '4분의 3'처럼 분자가 끝소리 */
@@ -2010,7 +2016,7 @@ document.getElementById('fsBtn').addEventListener('click',()=>{
 const _wrapEl=document.querySelector('.wrap'), _zoomSeg=document.getElementById('zoomSeg');
 let _fitSig='',_afT=null;
 const _sig=()=>_wrapEl.offsetWidth+'x'+_wrapEl.offsetHeight+'@'+innerWidth+'x'+innerHeight;
-function setZ(z){_wrapEl.style.zoom=z;document.documentElement.style.setProperty('--z',z);document.documentElement.style.setProperty('--fk',innerWidth<760?1:Math.max(1,Math.min(innerWidth/1920,innerHeight/1080)));}
+function setZ(z){_wrapEl.style.zoom=z;document.documentElement.style.setProperty('--z',z);document.documentElement.style.setProperty('--uz',Math.min(z,Math.max(1,innerWidth/1100)));if(document.getElementById('undoBar').classList.contains('on'))undoFit();document.documentElement.style.setProperty('--fk',innerWidth<760?1:Math.max(1,Math.min(innerWidth/1920,innerHeight/1080)));}
 function autoFit(){
   if(innerWidth<760){document.body.classList.remove('autofit');setZ(1);return;}
   const de=document.documentElement,b=document.body;
@@ -2034,13 +2040,17 @@ function autoFit(){
 if(!store.get('zoomMig3',false)){store.set('zoom','auto');store.set('zoomMig3',true);}
 function applyZoom(){
   let pref=String(store.get('zoom','auto'));if(!['auto','0.8','1','1.3','1.6','2'].includes(pref))pref='auto';
-  if(pref==='auto'){autoFit();return;}
+  const fx=document.getElementById('fitFix');
+  if(pref==='auto'){autoFit();fx.classList.remove('on');return;}
   document.body.classList.remove('autofit');
   let z=(parseFloat(pref)||1)*Math.min(3,Math.max(0.85,Math.min(innerWidth/1920,innerHeight/1080)));
   if(innerWidth<760)z=1;
   setZ(z);
   while(z>0.6&&document.documentElement.scrollWidth>innerWidth+1){z-=0.05;setZ(z);}
+  /* 첫 화면은 화면 크기 줄이 보이지 않으므로, 넘칠 때는 맞추는 버튼을 보여 줌 */
+  {const de=document.documentElement;fx.classList.toggle('on',innerWidth>=760&&document.body.classList.contains('home')&&(de.scrollHeight>innerHeight+2||de.scrollWidth>innerWidth+2));}
 }
+document.getElementById('fitFix').addEventListener('click',()=>setZoom('auto'));
 function setZoom(z){ z=String(z); store.set('zoom',z); applyZoom();
   [..._zoomSeg.children].forEach(b=>b.classList.toggle('on', String(b.dataset.z)===z)); }
 _zoomSeg.addEventListener('click',e=>{ if(e.target.dataset.z) setZoom(e.target.dataset.z); });
@@ -2222,13 +2232,14 @@ function renderGroups(groups){
 /* 실제 시각(Date.now) 기준으로 계산 → 탭 전환·부하가 있어도 시간이 밀리지 않음 */
 let tTotal=300,tLeft=300,tInt=null,tEnd=0;
 const clock=document.getElementById('clock');
-function fmt(s){const m=Math.floor(s/60),x=s%60;return String(m).padStart(2,'0')+':'+String(x).padStart(2,'0');}
+function fmt(s){const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,p=v=>String(v).padStart(2,'0');return h?h+':'+p(m)+':'+p(x):p(m)+':'+p(x);} /* 60분 이상이면 6:45:15 처럼 시:분:초 */
 function drawClock(){clock.textContent=fmt(tLeft);clock.classList.toggle('warn',tLeft<=10&&tLeft>0&&tInt!==null);timerChip();}
 /* 다른 도구를 보는 동안에도 남은 시간을 왼쪽 아래에 보여줌 */
 let tEnded=false;
 function timerChip(){
   const c=document.getElementById('tChip'),here=document.getElementById('timer').classList.contains('on')&&!document.body.classList.contains('home');
   if(here)tEnded=false;const pr=window._pomoOn&&pomoInt;c.classList.toggle('on',!here&&(tInt!==null||tEnded||!!pr));c.classList.toggle('end',tEnded&&!pr);c.textContent=pr?(pomoPhase==='study'?'📚 공부 ':'☕ 쉬기 ')+fmt(pomoLeft):tEnded?'⏱️ 시간 끝!':'⏱️ '+fmt(tLeft);
+  {const on=c.classList.contains('on'),n=c.textContent.length;if(on!==timerChip.on||n!==timerChip.n){timerChip.on=on;timerChip.n=n;undoFit();}}
 }
 document.getElementById('tChip').addEventListener('click',()=>{document.body.classList.remove('home');setFold(false);[...tabs].find(t=>t.dataset.p==='timer').click();});
 function setFromInputs(){
@@ -2247,7 +2258,7 @@ document.querySelectorAll('.presets .btn').forEach(b=>b.addEventListener('click'
 let _wl=null;const busy=()=>{try{return !!(tInt||swInt||pomoInt||mtInt);}catch(e){return false;}};
 async function wake(on){try{if(on&&!_wl&&!document.hidden){_wl=await navigator.wakeLock.request('screen');_wl.addEventListener('release',()=>{_wl=null;});if(!busy())_wl.release();}else if(!on&&_wl&&!busy())_wl.release();}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&busy())wake(true);});
-function stopTimer(){if(tInt){clearInterval(tInt);tInt=null;}wake(false);clock.classList.remove('warn');timerChip();}
+function stopTimer(){if(tInt){clearInterval(tInt);tInt=null;if(tModeV==='down')store.set('tRun',null);}wake(false);clock.classList.remove('warn');timerChip();}
 let seq={steps:[],i:0};
 function seqLine(x){ /* 한 줄 → [이름, 초]. 못 읽으면 null */
   const t=x.replace(/[(\[]\s*(\d[\d.\s분초]*[분초])\s*(?:간|동안)?\s*[)\]]\s*$/,' $1').replace(/([분초])\s*(?:간|동안)?\s*\.?$/,'$1');let m;
@@ -2287,7 +2298,7 @@ document.getElementById('tStart').addEventListener('click',()=>{
   if(tLeft<=0)tLeft=tTotal; /* 끝난 뒤 [시작]을 누르면 같은 시간으로 다시 */
   if(tLeft<=0)return;
   tEnded=false;
-  tEnd=Date.now()+tLeft*1000;setTimeout(()=>wake(true));
+  tEnd=Date.now()+tLeft*1000;setTimeout(()=>wake(true));if(tModeV==='down')store.set('tRun',{e:tEnd,t:tTotal});
   tInt=setInterval(()=>{
     tLeft=Math.max(0,Math.ceil((tEnd-Date.now())/1000));
     drawClock();
@@ -2376,12 +2387,13 @@ let teams=[];const teamColors=['var(--red)','var(--blue)','var(--green)','var(--
 const teamsEl=document.getElementById('teams');
 document.getElementById('addTeam').addEventListener('click',()=>{
   const inp=document.getElementById('teamName');
-  const nm=inp.value.trim()||`${teams.length+1}모둠`;
+  let k=teams.length+1;while(teams.some(t=>t.name===k+'모둠'))k++;
+  const nm=inp.value.trim()||k+'모둠';
   teams.push({name:nm,pts:0,color:teamColors[teams.length%teamColors.length]});
   inp.value='';renderTeams();
 });
 document.getElementById('teamName').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('addTeam').click();});
-document.getElementById('resetScore').addEventListener('click',()=>{if(!teams.some(t=>t.pts))return;const old=snap(teams);teams.forEach(t=>t.pts=0);renderTeams();undoBar('점수를 모두 0으로 바꿨어요.',()=>{old.forEach(o=>{const t=teams.find(x=>x.name===o.name);if(t)t.pts+=o.pts;});renderTeams();});});
+document.getElementById('resetScore').addEventListener('click',()=>{if(!teams.some(t=>t.pts))return;const old=snap(teams);teams.forEach(t=>t.pts=0);renderTeams();undoBar('점수를 모두 0으로 바꿨어요.',()=>{const used=new Set();old.forEach(o=>{const t=teams.find(x=>x.name===o.name&&!used.has(x));if(t){used.add(t);t.pts+=o.pts;}});renderTeams();});});
 function renderTeams(){
   teams.forEach((t,i)=>{if(!teamColors.includes(t.color))t.color=teamColors[i%teamColors.length];}); /* 백업·다른 창에서 온 색은 정해진 색만 */
   teamsEl.innerHTML='';
@@ -2392,7 +2404,7 @@ function renderTeams(){
     d.className='team';
     d.innerHTML=`${leader?'<div class="crown">👑</div>':''}
       <button class="x" aria-label="${esc(t.name)} 지우기" onclick="delTeam(${i})">✕</button>
-      <div class="nm" style="background:${esc(t.color)};color:${onCol(t.color)}">${esc(t.name)}</div>
+      <div class="nm" style="background:${teamColors.includes(t.color)?t.color:teamColors[i%teamColors.length]};color:${onCol(teamColors.includes(t.color)?t.color:teamColors[i%teamColors.length])}">${esc(t.name)}</div>
       <div class="pts">${t.pts}</div>
       <div class="ctrls">
         <button class="btn ghost sm" onclick="addPts(${i},-1)">-1</button>
@@ -2611,7 +2623,7 @@ const drawPalette=['#2D2A26','#FF5E5B','#FFB627','#3D8BFD','#2EC4A0','#8B5CF6','
 const sw=document.getElementById('swatches');
 drawPalette.forEach((c,i)=>{
   const d=document.createElement('div');d.className='swatch'+(i===0?' on':'');
-  d.style.background=c;d.addEventListener('click',()=>{erasing=false;drawColor=c;
+  d.style.background=c;d.addEventListener('click',()=>{erasing=false;drawColor=c;{const er=document.getElementById('eraser');er.classList.replace('dark','ghost');er.setAttribute('aria-pressed','false');}
     document.querySelectorAll('#swatches .swatch').forEach(x=>x.classList.remove('on'));d.classList.add('on');});
   sw.appendChild(d);
 });
@@ -2628,7 +2640,7 @@ function paintBg(){ /* 배경(줄·모눈)은 별도 캔버스 → CSS 배경으
 }
 function clearDraw(){dctx.clearRect(0,0,DW,DH);}
 document.getElementById('drawBg').addEventListener('change',paintBg);
-document.getElementById('eraser').addEventListener('click',()=>{erasing=true;});
+document.getElementById('eraser').addEventListener('click',e=>{erasing=true;document.querySelectorAll('#swatches .swatch').forEach(x=>x.classList.remove('on'));e.currentTarget.classList.replace('ghost','dark');e.currentTarget.setAttribute('aria-pressed','true');});
 document.getElementById('clearDraw').addEventListener('click',async()=>{const o=document.createElement('canvas');o.width=dcv.width;o.height=dcv.height;o.getContext('2d').drawImage(dcv,0,0);clearDraw();undoBar('그림을 모두 지웠어요.',()=>dctx.drawImage(o,0,0,DW,DH));});
 document.getElementById('saveDraw').addEventListener('click',()=>{ /* 배경+그림 합쳐서 저장 */
   const o=document.createElement('canvas');o.width=dcv.width;o.height=dcv.height;const oc=o.getContext('2d');
@@ -2670,7 +2682,7 @@ function fitBoard(){ /* 안내판 칸을 가득 채우는 가장 큰 글씨를 �
   let lo=10,hi=150;
   while(hi-lo>1){const m=(lo+hi)>>1;bigboard.style.fontSize=m+'px';
     const rg=document.createRange();rg.selectNodeContents(bigboard);const t=rg.getBoundingClientRect(),c=bigboard.getBoundingClientRect();
-    if(t.height<=c.height*.82&&t.width<=c.width*.94&&bigboard.scrollWidth<=bigboard.clientWidth&&bigboard.scrollHeight<=bigboard.clientHeight)lo=m;else hi=m;}
+    if(t.height<=c.height*.82&&bigboard.scrollWidth<=bigboard.clientWidth&&bigboard.scrollHeight<=bigboard.clientHeight)lo=m;else hi=m;}
   bigboard.style.fontSize=lo+'px';
 }
 boardInput.addEventListener('input',fitBoard);
@@ -3140,8 +3152,9 @@ document.getElementById('groupPrint').addEventListener('click',()=>{
   printOut(printHead()+'모둠표','<div class="pgroups">'+g.map((l,i)=>`<div class="pgroup"><h2>${i+1}모둠 (${l.length}명)</h2><ul>${l.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>`).join('')+'</div>');
 });
 /* 모둠 → 점수판 */
-document.getElementById('groupToScore').addEventListener('click',()=>{
+document.getElementById('groupToScore').addEventListener('click',async()=>{
   const g=store.get('groups',null,groupsOk);if(!g){undoBar('먼저 모둠을 만들어 주세요.');return;}
+  if(teams.some(t=>t.pts)&&!await ask('점수판에 점수가 있어요. 새 모둠으로 바꾸면 지금 점수가 지워져요. 바꿀까요?'))return;
   const old=snap(teams);teams=g.map((_,i)=>({name:(i+1)+'모둠',pts:0,color:teamColors[i%teamColors.length]}));renderTeams();
   document.body.classList.remove('home');setFold(false);[...tabs].find(t=>t.dataset.p==='score').click();
   undoBar(`점수판을 ${g.length}개 모둠으로 새로 만들었어요.`,()=>{teams=old;renderTeams();});
@@ -3555,7 +3568,7 @@ function renderDdays(){
     const d=document.createElement('div');d.className='team';
     d.innerHTML=`<button class="x" data-dx="${i}">✕</button>
       <div class="nm" style="background:${col};${col==='var(--yellow)'?'color:var(--ink);':''}">${esc(ev.n)}</div>
-      <div class="dnum" style="${diff===0?'color:var(--red);':''}">${label}</div>
+      <div class="dnum" style="${diff===0?'color:var(--red);':''}">${diff===0?'<span style="font-size:.7em;line-height:1.5;display:inline-block;">D-DAY!</span>':label}</div>
       <div class="dday-date">${esc(ev.d)}${diff===0?' 🎉':''}</div>`;
     g.appendChild(d);
   });
@@ -3568,7 +3581,8 @@ document.getElementById('ddayGrid').addEventListener('click',e=>{
 document.getElementById('ddayAdd').addEventListener('click',()=>{
   const n=document.getElementById('ddayName').value.trim();
   const d=document.getElementById('ddayDate').value;
-  if(!n||!d)return;
+  if(!n||!d){undoBar('이름과 날짜를 모두 넣어 주세요.');return;}
+  if(!/^20\d\d-\d\d-\d\d$/.test(d)){undoBar('2000년부터 2099년 사이의 날짜를 넣어 주세요.');return;}
   ddays.push({n,d});store.set('ddays',ddays);
   document.getElementById('ddayName').value='';
   renderDdays();
@@ -3780,7 +3794,7 @@ document.getElementById('jarUndo').addEventListener('click',()=>{
 document.getElementById('jarSave').addEventListener('click',()=>{
   const g=parseInt(document.getElementById('jarGoal').value);
   if(!(g>=5&&g<=100)){ask('목표는 5~100 사이로 정해 주세요.',{only:true});return;}
-  jar.goal=g;jar.reward=(document.getElementById('jarRewardIn').value.trim()||'모두 함께 자유시간 10분').slice(0,40);
+  jar.goal=g;if(jar.n>g){jar.n=g;jarStack=[];}jar.reward=(document.getElementById('jarRewardIn').value.trim()||'모두 함께 자유시간 10분').slice(0,40);
   jarSave();renderJar(false);document.getElementById('jarLast').textContent='저장했어요.';
 });
 document.getElementById('jarNew').addEventListener('click',async()=>{
@@ -3905,6 +3919,19 @@ const _startHome=store.get('home',true)||store.get('day','')!==_today0();store.s
   if(tab){const btn=[...tabs].find(x=>x.dataset.p===tab);if(btn)btn.click();}
 })();
 setFold(!!store.get('tab',null)&&store.get('navFold',true));
+/* 새로고침하거나 창을 다시 열어도 돌던 타이머를 이어 감. 창이 여러 개면 한 창에서만 이어 감(끝 소리가 두 번 나지 않게):
+   이미 재고 있는 창이 있으면 그 창에 맡기고, 동시에 열린 창끼리는 번호가 작은 창만 이어 감 */
+{const r=store.get('tRun',null,v=>isObj(v)&&typeof v.e==='number'&&typeof v.t==='number'&&v.e-Date.now()>1000&&v.e-Date.now()<864e5&&v.t>0&&v.t<=86400);
+  const me=Math.floor(Math.random()*9e15)+1;let wait=!!r,lose=false;
+  addEventListener('storage',e=>{
+    if(e.key==='m65_tHere'&&e.newValue&&wait){let t='';try{t=String(JSON.parse(e.newValue));}catch(_){}if(+t.split(':')[0]===me)lose=true;return;} /* 나에게 온 대답만 */
+    if(e.key!=='m65_tAsk'||!e.newValue)return;let o=0;try{o=+JSON.parse(e.newValue)||0;}catch(_){}
+    if(wait&&!lose&&o&&o<me){lose=true;return;}
+    if((tInt!==null&&tModeV==='down')||(wait&&!lose))store.set('tHere',o+':'+me+':'+Date.now());});
+  if(r){store.set('tAsk',me);setTimeout(()=>{wait=false;if(lose||tInt!==null||tModeV!=='down')return;const left=Math.ceil((r.e-Date.now())/1000);if(left<1)return;
+    tTotal=r.t;tLeft=left;drawClock();document.getElementById('tStart').click();if(tInt!==null){tEnd=r.e;store.set('tRun',{e:r.e,t:r.t});}
+    undoBar('타이머를 이어서 재고 있어요. 끝날 때 소리가 나려면 화면을 한 번 눌러 주세요.');},500);}
+  else if(localStorage.getItem('m65_tRun')!=null&&localStorage.getItem('m65_tRun')!=='null')store.set('tRun',null);}
 /* ========== 학년별 학습 도구 ========== */
 const $id=i=>document.getElementById(i),RI=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pickOf=a=>a[RI(0,a.length-1)];
 function segOn(id,fn){$id(id).addEventListener('click',e=>{const v=e.target.dataset.v;if(!v)return;segSet(id,v);fn(v);});}
@@ -4189,26 +4216,30 @@ $id('setYes').addEventListener('click',()=>{
   applyCfg();if(old!==cfg.grade){lv=cfg.grade;store.set('lv',lv);applyLevel();}else filterTabs();
   {const on=[...tabs].find(t=>t.classList.contains('on'));if(on&&on.classList.contains('gx')&&!document.body.classList.contains('home')&&tInt===null)goHome();}
   if(!cfg.meal&&$id('meal').classList.contains('on')&&!document.body.classList.contains('home'))goHome();
-  mealDay=null;mealMsgT='';if(meals.code!==mealCode()&&cfg.school)meals={code:mealCode(),days:{},got:{}};mealStart();
+  mealDay=null;mealMsgT='';if(meals.code!==mealCode()){mealSwitch(mealCode());mealSave();}mealStart();
   renderGrad();setDlg.close();applyZoom();
   if(chg)undoBar(`우리 반 명단을 ${names.length}명으로 저장했어요.`+renNote(),oldR.length?()=>setRoster(oldR):null);
 });
 $id('gradSet').addEventListener('click',()=>openSet(false));$id('badge').addEventListener('click',()=>openSet(false));
 $id('bkMake').addEventListener('click',async()=>{
-  const o=store.all();if(!Object.keys(o).length){$id('bkMsg').textContent='아직 저장된 내용이 없어 백업을 만들 수 없어요.';return;}
+  const o=store.all();['tRun','tAsk','tHere'].forEach(k=>delete o[k]);if(!Object.keys(o).length){$id('bkMsg').textContent='아직 저장된 내용이 없어 백업을 만들 수 없어요.';return;}
   $id('bkText').value=JSON.stringify({classroom:1,data:o});$id('bkText').select();
   try{await navigator.clipboard.writeText($id('bkText').value);$id('bkMsg').textContent='복사했어요.';}catch(e){$id('bkMsg').textContent='위 글을 길게 눌러(또는 Ctrl+C) 직접 복사해 주세요.';}
 });
 /* 백업에서 받아들이는 저장 키 (apply4.py 가 코드의 저장 키와 대조해 빠진 것을 덧붙임) */
 const BK_KEYS='roster,seat,praise,teams,vote,jar,lunch,lunch27,lunch29,todos,ddays,gradTexts,gradText,gradFold,cfg,lv,seen,tab,home,day,navFold,boardText,boardColorIdx,ladderBot,graph,meals,mealAl,drawn,drawBg,groups,bingo,focusText,timer,pomoSet,sig,zoom,zoomMig3,absent,tt,duty,memo,seqText,qb,choText,sortText,speakText,metro,calcTab'.split(',');
+const RELOAD_NOTE=ON_CLAUDE?' 화면이 그대로면 새로고침해 주세요.':' [확인]을 누르면 바로 바뀌어요.';
 function finish(msg){store.lock=true;ask(msg,{only:true}).then(()=>location.reload());}
 $id('bkFile').addEventListener('click',async()=>{
-  const o=store.all();if(!Object.keys(o).length){$id('bkMsg').textContent='아직 저장된 내용이 없어 백업을 만들 수 없어요.';return;}
+  const o=store.all();['tRun','tAsk','tHere'].forEach(k=>delete o[k]);if(!Object.keys(o).length){$id('bkMsg').textContent='아직 저장된 내용이 없어 백업을 만들 수 없어요.';return;}
   const b=new Blob([JSON.stringify({classroom:1,data:o})],{type:'application/json'}),fn='classroom-backup-'+lToday().replace(/-/g,'')+'.json';
   try{if(_dl){await _dl.save({filename:fn,data:b});}else{const a=document.createElement('a');a.download=fn;a.href=URL.createObjectURL(b);document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);}
     $id('bkMsg').textContent='백업 파일('+fn+')을 저장했어요. 학생 이름이 들어 있으니 다른 사람에게 보내지 마세요. 공용 컴퓨터라면 옮긴 뒤 내려받기 폴더에서 지워 주세요.';}catch(e){$id('bkMsg').textContent='파일로 저장하지 못했어요. [백업 만들어 복사]를 써 주세요.';}
 });
 $id('bkOpen').addEventListener('click',()=>$id('bkPick').click());
+/* [새 학년 시작하기] 안의 백업 버튼: [💾 파일로 저장]과 같은 일을 하고, 결과 안내를 바로 아래에 보여 줌 */
+$id('rsBackup').addEventListener('click',()=>$id('bkFile').click());
+new MutationObserver(()=>{$id('rsMsg').textContent=$id('bkMsg').textContent;}).observe($id('bkMsg'),{childList:true,characterData:true,subtree:true});
 $id('bkPick').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>6e6){$id('bkMsg').textContent='파일이 너무 커요. 백업 파일이 맞는지 확인해 주세요.';return;}
   try{$id('bkText').value=await f.text();}catch(_){$id('bkMsg').textContent='파일을 읽지 못했어요.';return;}$id('bkLoad').click();});
 $id('bkLoad').addEventListener('click',async()=>{
@@ -4216,12 +4247,12 @@ $id('bkLoad').addEventListener('click',async()=>{
   if(!await ask('지금 이 브라우저에 저장된 내용을 백업 내용으로 바꿀까요?'))return;
   const wipe=()=>Object.keys(localStorage).filter(k=>k.startsWith('m65_')).forEach(k=>localStorage.removeItem(k));let keep=[];
   try{keep=Object.keys(localStorage).filter(k=>k.startsWith('m65_')).map(k=>[k,localStorage.getItem(k)]);wipe();d.forEach(([k,v])=>localStorage.setItem('m65_'+k,v));}catch(e){try{wipe();keep.forEach(([k,v])=>localStorage.setItem(k,v));}catch(_){}$id('bkMsg').textContent='이 브라우저에는 저장할 수 없어요. 원래 내용은 그대로 두었어요.';return;}
-  finish('불러왔어요. 화면이 그대로면 새로고침해 주세요.');
+  finish('불러왔어요.'+RELOAD_NOTE);
 });
 $id('cfReset').addEventListener('click',async()=>{
-  if(!await ask('명단과 기록을 모두 지우고 새로 시작할까요? 되돌릴 수 없어요. 필요하면 먼저 백업해 주세요.'))return;
+  if(!await ask('정말 모두 지울까요? 명단, 자리, 점수, 스티커, 알림장, 시간표, 우리 반 설정이 전부 지워져요. 되돌릴 수 없어요. 남겨 둘 것이 있으면 [취소]를 누르고 [💾 먼저 백업 파일 저장]을 눌러 주세요.'))return;
   try{Object.keys(localStorage).filter(k=>k.startsWith('m65_')).forEach(k=>localStorage.removeItem(k));}catch(e){}
-  finish('새 학년 준비가 됐어요. 화면이 그대로면 새로고침해 주세요.');
+  finish('새 학년 준비가 됐어요.'+RELOAD_NOTE);
 });
 applyLevel();
 {const on=[...tabs].find(t=>t.classList.contains('on'));if(on&&on.classList.contains('gx')){tabs.forEach(x=>x.classList.remove('on'));panels.forEach(x=>x.classList.remove('on'));store.set('tab',null);goHome();}}
@@ -4234,6 +4265,7 @@ let mealDay=null,mealMsgT='',mealBusy='',mealAl=store.get('mealAl',true)!==false
 const mealCode=()=>cfg.school?cfg.school.o+cfg.school.c:'';
 const mealMon=k=>lAdd(k,-((lDate(k).getDay()+6)%7));
 const mealWeekday=k=>{const w=lDate(k).getDay();return w===0?lAdd(k,1):w===6?lAdd(k,2):k;}; /* 주말에는 다음 월요일 */
+function mealSwitch(code){const man=meals.man||{},days={},m2={};for(const k in man)if(isArr(meals.days[k])){days[k]=meals.days[k];m2[k]=1;}meals={code,days,got:{},man:m2};} /* 학교가 바뀌면 받아 둔 급식은 버리고, 직접 입력한 날은 남김 */
 function mealList(k){const d=meals.days[k];return isArr(d)?d.filter(x=>isArr(x)&&typeof x[0]==='string'):null;}
 function mealSave(){const old=lAdd(lToday(),-40);for(const o of [meals.days,meals.got,meals.man||{}])for(const k in o)if(k<old)delete o[k];store.set('meals',meals);}
 async function neis(path,q){
@@ -4242,17 +4274,19 @@ async function neis(path,q){
     if(!r.ok)throw new Error('http');const j=await r.json();
     if(j[path])return {rows:j[path][1].row,total:j[path][0].head[0].list_total_count};
     if(j.RESULT&&j.RESULT.CODE==='INFO-200')return {rows:[],total:0}; /* 자료 없음 */
-    throw new Error('neis');
+    {const er=new Error('neis');er.neis=true;throw er;}
+  }catch(e){if(e&&e.message==='http')e.neis=true;throw e;
   }finally{clearTimeout(t);}
 }
 const MEAL_FAIL=!ON_CLAUDE?'급식을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.':'이 웹 링크에서는 급식을 자동으로 불러올 수 없어요. 내려받은 파일로 열거나 [직접 입력]을 써 주세요.';
 const mealName=t=>t.replace(/(&S)?[@*#]+$/,'').trim().slice(0,40); /* 학교가 붙인 표시(@, &S@)는 뗌 */
 function mealParse(s){return String(s).split(/<br\s*\/?>/i).map(x=>{const t=x.replace(/<[^>]*>/g,'').trim(),m=t.match(/^(.*?)\s*\(([\d.,\s]+)\)$/);
   return m&&m[1]?[mealName(m[1]),m[2].split(/[.,\s]+/).filter(n=>+n>=1&&+n<=19).join('.')]:[mealName(t),''];}).filter(x=>x[0]);}
+const mealOld=k=>lAdd(mealMon(k),4)<lAdd(lToday(),-40); /* 그 주 금요일이 40일보다 전 */
 async function mealLoad(k,force){
-  if(!cfg.meal||!cfg.school)return;
+  if(!cfg.meal||!cfg.school||mealOld(k))return;
   const code=mealCode(),mon=mealMon(k);
-  if(meals.code!==code)meals={code,days:{},got:{}};
+  if(meals.code!==code)mealSwitch(code);
   if(!force&&Date.now()-(meals.got[mon]||0)<6*3600e3)return;
   const key=code+mon;if(mealBusy===key)return;mealBusy=key;mealMsgT='불러오는 중이에요…';renderMeal();
   try{
@@ -4261,7 +4295,7 @@ async function mealLoad(k,force){
     const man=meals.man||{};for(let i=0;i<5;i++){const dk=lAdd(mon,i);if(!man[dk])delete meals.days[dk];}
     r.rows.forEach(x=>{const d=String(x.MLSV_YMD),dk=d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6,8);if(lValid(dk)&&!man[dk])meals.days[dk]=mealParse(x.DDISH_NM||'');});
     meals.got[mon]=Date.now();mealSave();mealMsgT='';
-  }catch(e){if(code===mealCode())mealMsgT=MEAL_FAIL;}
+  }catch(e){if(code===mealCode())mealMsgT=e&&e.neis&&!ON_CLAUDE?'지금은 나이스에서 급식을 받아 오지 못했어요. 잠시 뒤 [다시 불러오기]를 누르거나 [직접 입력]을 써 주세요.':MEAL_FAIL;}
   finally{if(mealBusy===key)mealBusy='';renderMeal();}
 }
 function renderMeal(){
@@ -4272,14 +4306,14 @@ function renderMeal(){
   const l=mealList(mealDay),mon=mealMon(mealDay);
   document.getElementById('mealSchool').textContent=cfg.school?cfg.school.n:'학교를 아직 고르지 않았어요';
   document.getElementById('mealDate').textContent=lLabel(mealDay)+(mealDay===today?' · 오늘':'');
-  document.getElementById('mealBig').innerHTML=l&&l.length?l.map(x=>`<div class="dish">${esc(x[0])}${mealAl&&x[1]?`<small>${esc(x[1])}</small>`:''}</div>`).join(''):`<div class="muted" style="font-size:26px;">${cfg.school&&meals.got[mon]?'등록된 급식이 없어요':cfg.school?'급식 정보가 없어요':'[☰ 메뉴]를 누르고 맨 위 학년·반 표시를 눌러 학교를 고르거나, [직접 입력]을 눌러 주세요'}</div>`;
+  document.getElementById('mealBig').innerHTML=l&&l.length?l.map(x=>`<div class="dish">${esc(x[0])}${mealAl&&x[1]?`<small>${esc(x[1])}</small>`:''}</div>`).join(''):`<div class="muted" style="font-size:26px;">${mealOld(mealDay)?'6주보다 오래된 급식은 보여 주지 않아요':cfg.school&&meals.got[mon]?'등록된 급식이 없어요':cfg.school?'급식 정보가 없어요':'[☰ 메뉴]를 누르고 맨 위 학년·반 표시를 눌러 학교를 고르거나, [직접 입력]을 눌러 주세요'}</div>`;
   document.getElementById('mealMsg').textContent=mealMsgT;
   document.getElementById('mealWeek').innerHTML=[0,1,2,3,4].map(i=>{const k=lAdd(mon,i),m=mealList(k);return `<button class="mday${k===mealDay?' on':''}" data-mk="${k}"><b>${'월화수목금'[i]} ${lDate(k).getMonth()+1}/${lDate(k).getDate()}${k===today?' 오늘':''}</b>${m&&m.length?m.map(x=>`<span>${esc(x[0])}</span>`).join(''):'<span>—</span>'}</button>`;}).join('');
   document.getElementById('mealLegend').textContent=mealAl?'알레르기 번호: '+ALLERGY.map((a,i)=>(i+1)+' '+a).join(' · '):'';
   document.getElementById('mealAlBtn').textContent=mealAl?'알레르기 번호 숨기기':'알레르기 번호 보기';
   document.getElementById('mealReload').style.display=document.getElementById('mealSrc').style.display=cfg.school?'':'none';
 }
-function mealGo(k){mealDay=k;mealMsgT='';document.getElementById('mealEdit').style.display='none';renderMeal();mealLoad(k);}
+function mealGo(k){mealDay=k;mealMsgT='';document.getElementById('mealEdit').style.display='none';renderMeal();clearTimeout(mealGo.t);mealGo.t=setTimeout(()=>mealLoad(k),350);}
 document.getElementById('mealWeek').addEventListener('click',e=>{const b=e.target.closest('[data-mk]');if(b)mealGo(b.dataset.mk);});
 document.getElementById('mealPrev').addEventListener('click',()=>mealGo(lAdd(mealDay,-7)));
 document.getElementById('mealNext').addEventListener('click',()=>mealGo(lAdd(mealDay,7)));
@@ -4289,14 +4323,14 @@ document.getElementById('mealAlBtn').addEventListener('click',()=>{mealAl=!mealA
 document.getElementById('mealWrite').addEventListener('click',()=>{const b=document.getElementById('mealEdit'),on=b.style.display==='none';b.style.display=on?'':'none';
   if(on){document.getElementById('mealText').value=(mealList(mealDay)||[]).map(x=>x[0]+(x[1]?` (${x[1]})`:'')).join('\n');document.getElementById('mealText').focus();}});
 document.getElementById('mealTextSave').addEventListener('click',()=>{
-  const l=mealParse(document.getElementById('mealText').value.replace(/\n/g,'<br>'));if(meals.code!==mealCode())meals={code:mealCode(),days:{},got:{}};meals.man=meals.man||{};if(l.length){meals.days[mealDay]=l;meals.man[mealDay]=1;}else{delete meals.days[mealDay];delete meals.man[mealDay];if(meals.got)delete meals.got[mealMon(mealDay)];}
+  const l=mealParse(document.getElementById('mealText').value.replace(/\n/g,'<br>'));if(meals.code!==mealCode())mealSwitch(mealCode());meals.man=meals.man||{};if(l.length){meals.days[mealDay]=l;meals.man[mealDay]=1;}else{delete meals.days[mealDay];delete meals.man[mealDay];if(meals.got)delete meals.got[mealMon(mealDay)];}
   mealSave();document.getElementById('mealEdit').style.display='none';mealMsgT='';renderMeal();});
 document.getElementById('homeMeal').addEventListener('click',()=>{document.body.classList.remove('home');setFold(false);[...tabs].find(t=>t.dataset.p==='meal').click();});
 /* 설정 창: 학교 찾기 */
 let mealPick=null,mealFindN=0;
 function mealPickShow(){document.getElementById('cfSchoolNow').textContent=mealPick?`✅ ${mealPick.n} (${mealPick.a})`:'고른 학교가 없어요.';document.getElementById('cfSchoolX').style.display=mealPick?'':'none';}
 async function mealFind(){
-  const q=document.getElementById('cfSchool').value.trim(),box=document.getElementById('cfSchoolList'),me=++mealFindN;
+  const q=document.getElementById('cfSchool').value.replace(/\s+/g,''),box=document.getElementById('cfSchoolList'),me=++mealFindN;
   if(q.length<2){box.textContent='학교 이름을 두 글자 이상 넣어 주세요.';return;}
   box.textContent='찾는 중이에요…';
   try{
@@ -4307,7 +4341,7 @@ async function mealFind(){
       const n=document.createElement('b');n.textContent=s.n;b.append(n,' '+s.a);b.onclick=()=>{mealPick=s;document.getElementById('cfMeal').checked=true;box.innerHTML='';mealPickShow();};box.appendChild(b);});
     if(!r.rows.length)box.textContent='찾는 학교가 없어요. 이름과 지역을 확인해 주세요.';
     else if(r.total>r.rows.length){const d=document.createElement('p');d.className='hint';d.textContent=`${r.total}곳 중 ${r.rows.length}곳만 보여요. 우리 학교가 없으면 지역을 고르거나 이름을 더 길게 넣어 주세요.`;box.appendChild(d);}
-  }catch(e){if(me===mealFindN)box.textContent=!ON_CLAUDE?'찾지 못했어요. 인터넷 연결을 확인해 주세요.':'이 웹 링크에서는 학교를 찾을 수 없어요. 내려받은 파일로 열면 돼요. 급식 메뉴를 켜면 직접 입력할 수는 있어요.';}
+  }catch(e){if(me===mealFindN)box.textContent=e&&e.neis&&!ON_CLAUDE?'지금은 나이스에서 학교를 찾지 못했어요. 잠시 뒤 다시 [찾기]를 눌러 주세요. 급식 메뉴를 켜 두면 [직접 입력]은 쓸 수 있어요.':!ON_CLAUDE?'찾지 못했어요. 인터넷 연결을 확인해 주세요.':'이 웹 링크에서는 학교를 찾을 수 없어요. 내려받은 파일로 열면 돼요. 급식 메뉴를 켜면 직접 입력할 수는 있어요.';}
 }
 document.getElementById('cfSchoolFind').addEventListener('click',mealFind);
 document.getElementById('cfSchool').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();mealFind();}});
@@ -4316,7 +4350,7 @@ window._mealReady=true;
 let mealRetry=0;const mealAgain=()=>{const t=lToday();if(cfg.meal&&cfg.school&&!meals.got[mealMon(mealWeekday(t))]&&Date.now()-mealRetry>6e5){mealRetry=Date.now();mealLoad(mealWeekday(t),true);}};
 addEventListener('online',()=>{mealRetry=0;mealAgain();});setInterval(mealAgain,60000);
 function mealStart(){
-  if(!cfg.meal&&document.getElementById('meal').classList.contains('on'))([...tabs].find(t=>!t.classList.contains('gx'))||tabs[0]).click(); /* 꺼진 급식 화면에 머물지 않게 */
+  if(!cfg.meal&&document.getElementById('meal').classList.contains('on')){const t=[...tabs].find(t=>!t.classList.contains('gx')&&!t.classList.contains('gone'))||tabs[0];tabs.forEach(x=>x.classList.remove('on'));panels.forEach(p=>p.classList.remove('on'));t.classList.add('on');document.getElementById(t.dataset.p).classList.add('on');store.set('tab',t.dataset.p);} /* 꺼진 급식 화면에 머물지 않게 (메뉴를 건드리지 않고 조용히 다른 도구로) */
   renderMeal();mealLoad(mealWeekday(lToday()));}
 mealStart();
 /* 하루 종일 켜 두어도 날짜가 바뀌면 새 급식으로 */
@@ -4402,7 +4436,9 @@ document.querySelectorAll('[data-rload]').forEach(b=>{if(b.dataset.rload==='rost
   function draw(){const left=cur.slice();box.innerHTML=roster.length?roster.map((n,i)=>{const k=left.indexOf(n),on=k>=0;if(on)left.splice(k,1);return `<button type="button" class="abschip${on?' on':''}" data-i="${i}" aria-pressed="${on}">${esc(n)}</button>`;}).join(''):'<p class="hint">먼저 우리 반 명단을 넣어 주세요.</p>';}
   document.addEventListener('click',e=>{if(e.target.dataset&&e.target.dataset.abs){cur=absent.filter(n=>roster.includes(n));draw();dlg.showModal();}});
   box.addEventListener('click',e=>{const b=e.target.closest('.abschip');if(!b)return;const on=!b.classList.contains('on');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);cur=[...box.querySelectorAll('.abschip.on')].map(x=>roster[+x.dataset.i]);});
-  document.getElementById('absClear').addEventListener('click',()=>{cur=[];draw();});
+  const note=t=>{document.getElementById('absNote').textContent=t||'고른 뒤 [확인]을 눌러야 저장돼요.';};
+  dlg.addEventListener('close',()=>note());box.addEventListener('click',()=>note());
+  document.getElementById('absClear').addEventListener('click',()=>{cur=[];draw();note('모두 출석으로 골랐어요. [확인]을 눌러야 저장돼요.');});
   document.getElementById('absOk').addEventListener('click',()=>{dlg.close();const old=absent.slice();if(old.slice().sort().join('\n')===cur.slice().sort().join('\n'))return;setAbsent(cur);undoBar(cur.length?`오늘 결석을 ${cur.length}명으로 저장했어요.`:'모두 출석으로 바꿨어요.',()=>setAbsent(old));});
   absentLabel();
 })();
