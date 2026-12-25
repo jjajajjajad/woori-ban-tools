@@ -6,6 +6,8 @@
 <title>우리 반 교실 도구</title>
 <meta name="description" content="초등학교 1~6학년 교실에서 전자칠판에 띄워 쓰는 교실 도구 모음. 학년, 반 이름, 첫 화면 메시지, 바탕색, 보일 도구를 정하고 이름 뽑기, 모둠 나누기, 자리 바꾸기, 타이머, 점수판, 급식 순서와 학년별 셈하기, 시계 보기, 분수, 각도, 그래프, 맞춤법, 영어 단어를 사용한다. 굵은 테두리와 밝은 색의 공책 느낌 화면. classroom toolkit, random name picker, class timer.">
 <meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://open.neis.go.kr; img-src data: blob:; base-uri 'none'; form-action 'none'">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&family=Gowun+Dodum&display=swap" rel="stylesheet" media="print" onload="this.media='all';window._fontFit&&_fontFit()">
@@ -1891,15 +1893,19 @@
 </dialog>
 <script>
 /* ---------- 자동 저장소 (브라우저에 저장) ---------- */
+const isArr=Array.isArray,isObj=v=>v&&typeof v==='object'&&!Array.isArray(v); /* 맨 위에 있어야 함: 아래 저장값 검사들이 씀 */
 const store={
   /* chk: 저장값 모양 검사 함수 — 옛 버전/깨진 값이면 기본값 사용 (한 곳 오류로 전체가 멈추는 것 방지) */
-  get(k,def,chk){try{const v=localStorage.getItem('m65_'+k);if(v==null)return def;const o=JSON.parse(v);return (o==null||(chk&&!chk(o)))?def:o;}catch(e){return def;}},
+  mem:Object.create(null), /* 저장하지 못한 값은 창이 열려 있는 동안 여기 둠 (저장에 성공하면 비움) */
+  get(k,def,chk){try{const v=k in this.mem?this.mem[k]:localStorage.getItem('m65_'+k);if(v==null)return def;const o=JSON.parse(v);return (o==null||(chk&&!chk(o)))?def:o;}catch(e){return def;}},
   lock:false,
-  set(k,v){if(this.lock)return;try{localStorage.setItem('m65_'+k,JSON.stringify(v));}catch(e){saveFail();}}
+  set(k,v){if(this.lock)return;const s=JSON.stringify(v);try{localStorage.setItem('m65_'+k,s);delete this.mem[k];}catch(e){this.mem[k]=s;saveFail();}},
+  /* 백업용: 저장된 값 + 저장하지 못한 최신 값 */
+  all(){const o={};try{for(const k of Object.keys(localStorage))if(k.startsWith('m65_'))o[k.slice(4)]=localStorage.getItem(k);}catch(e){}for(const k in this.mem)o[k]=this.mem[k];return o;}
 };
 /* 저장이 막혔으면 숨기지 않고 알림 (한 번만) */
-let _sfDone=false;
-function saveFail(){if(_sfDone)return;_sfDone=true;warnBar('⚠️ 이 브라우저에는 저장되지 않아요. 창을 닫으면 명단과 기록이 사라져요.');}
+let _sfT=0;
+function saveFail(){if(_sfT&&Date.now()-_sfT<6e5)return;_sfT=Date.now();warnBar('⚠️ 저장이 안 돼요. 창을 닫으면 사라지니 설정에서 백업해 두세요.');}
 function warnBar(t,act){const b=document.getElementById('saveBar'),a=document.getElementById('saveAct');document.getElementById('saveMsg').textContent=t;a.style.display=act?'':'none';a.onclick=act||null;b.classList.add('on');}
 document.getElementById('saveX').addEventListener('click',()=>document.getElementById('saveBar').classList.remove('on'));
 try{localStorage.setItem('m65chk','1');localStorage.removeItem('m65chk');}catch(e){saveFail();}
@@ -1924,7 +1930,7 @@ const KINDS=['daily','new','year','grad'];
 function cleanCfg(c){
   c=c&&typeof c==='object'?c:{};const s=(v,d)=>typeof v==='string'?v.slice(0,16):d;
   return {grade:[1,2,3,4,5,6].includes(+c.grade)?+c.grade:3,cls:s(c.cls,''),name:s(c.name,'우리 반'),slogan:s(c.slogan,'교실 도구'),
-    kind:KINDS.includes(c.kind)?c.kind:'daily',theme:THEMES[c.theme]?c.theme:'cream',hide:Array.isArray(c.hide)?c.hide.filter(x=>typeof x==='string'):[],
+    kind:KINDS.includes(c.kind)?c.kind:'daily',theme:Object.keys(THEMES).includes(c.theme)?c.theme:'cream',hide:Array.isArray(c.hide)?c.hide.filter(x=>typeof x==='string'):[],
     meal:c.meal===true,school:c.school&&/^[A-Z]\d{2}$/.test(c.school.o)&&/^\d{5,10}$/.test(c.school.c)?{o:c.school.o,c:c.school.c,n:String(c.school.n||'').slice(0,40),a:String(c.school.a||'').slice(0,80)}:null};
 }
 const _savedCfg=store.get('cfg',null);
@@ -2201,8 +2207,9 @@ document.querySelectorAll('.presets .btn').forEach(b=>b.addEventListener('click'
   document.getElementById('tSec').value=tTotal%60;drawClock();
   store.set('timer',{m:Math.floor(tTotal/60),s:tTotal%60});
 }));
-let _wl=null;async function wake(on){try{if(on&&!_wl&&!document.hidden){_wl=await navigator.wakeLock.request('screen');_wl.addEventListener('release',()=>{_wl=null;});if(tInt===null&&!(typeof pomoInt!=='undefined'&&pomoInt)){_wl.release();}}else if(!on&&_wl&&!tInt&&!(typeof pomoInt!=='undefined'&&pomoInt))_wl.release();}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(tInt||(typeof pomoInt!=='undefined'&&pomoInt)))wake(true);});
+let _wl=null;const busy=()=>{try{return !!(tInt||swInt||pomoInt||mtInt);}catch(e){return false;}};
+async function wake(on){try{if(on&&!_wl&&!document.hidden){_wl=await navigator.wakeLock.request('screen');_wl.addEventListener('release',()=>{_wl=null;});if(!busy())_wl.release();}else if(!on&&_wl&&!busy())_wl.release();}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&busy())wake(true);});
 function stopTimer(){if(tInt){clearInterval(tInt);tInt=null;}wake(false);clock.classList.remove('warn');timerChip();}
 let seq={steps:[],i:0};
 function seqLine(x){ /* 한 줄 → [이름, 초]. 못 읽으면 null */
@@ -2226,7 +2233,7 @@ document.getElementById('seqTa').addEventListener('change',e=>{if(!seqGoing())re
 let tModeV='down',swAcc=0,swT0=0,swInt=null,swN=0;
 const swNow=()=>swAcc+(swInt?Date.now()-swT0:0),swFmt=ms=>{const t=Math.floor(ms/100),m=Math.floor(t/600),x=Math.floor(t/10)%60;return String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')+'.'+t%10;};
 function swDraw(){clock.textContent=swFmt(swNow());}
-function swStop(){if(swInt){swAcc=swNow();clearInterval(swInt);swInt=null;}swDraw();}
+function swStop(){if(swInt){swAcc=swNow();clearInterval(swInt);swInt=null;wake(false);}swDraw();}
 document.getElementById('tMode').addEventListener('click',e=>{const v=e.target.dataset.v;if(!v||v===tModeV)return;if(tInt){undoBar('시간이 가고 있어요. [멈춤]을 누른 다음 바꿔 주세요.');return;}stopTimer();swStop();tModeV=v;[...e.currentTarget.children].forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   document.getElementById('tDown').style.display=v==='down'?'':'none';document.getElementById('tUp').style.display=v==='up'?'':'none';document.getElementById('tSeq').style.display=v==='seq'?'':'none';clock.classList.remove('warn');clock.classList.toggle('sw',v==='up');if(v==='up'){swDraw();seqDraw();}else if(v==='seq'){seqLoad();drawClock();}else{setFromInputs();seqDraw();}applyZoom();});
 document.getElementById('swLap').addEventListener('click',()=>{if(!swNow())return;const d=document.createElement('span');d.className='orderchip';d.innerHTML=`<b>${++swN}</b>${swFmt(swNow())}`;document.getElementById('swLaps').appendChild(d);});
@@ -2237,7 +2244,7 @@ document.getElementById('tUntilBtn').addEventListener('click',()=>{
   stopTimer();tTotal=tLeft=sec;drawClock();document.getElementById('tStart').click();
 });
 document.getElementById('tStart').addEventListener('click',()=>{
-  if(tModeV==='up'){if(!swInt){swT0=Date.now();swInt=setInterval(swDraw,100);}return;}
+  if(tModeV==='up'){if(!swInt){swT0=Date.now();swInt=setInterval(swDraw,100);wake(true);}return;}
   if(tInt)return;
   if(tModeV==='seq'){if(!seq.steps.length||tLeft<=0)seqLoad();if(!seq.steps.length){undoBar('활동 이름과 시간을 먼저 적어 주세요. 예: 모둠 토의 5');return;}}
   if(tLeft<=0)tLeft=tTotal; /* 끝난 뒤 [시작]을 누르면 같은 시간으로 다시 */
@@ -2327,6 +2334,7 @@ function endQuiz(){
 }
 
 /* ---------- 5. 점수판 ---------- */
+const teamsOk=v=>isArr(v)&&v.length<=60&&v.every(x=>isObj(x)&&Number.isFinite(x.pts)&&typeof x.name==='string');
 let teams=[];const teamColors=['var(--red)','var(--blue)','var(--green)','var(--grape)','var(--yellow)','var(--ink)'];
 const teamsEl=document.getElementById('teams');
 document.getElementById('addTeam').addEventListener('click',()=>{
@@ -2338,6 +2346,7 @@ document.getElementById('addTeam').addEventListener('click',()=>{
 document.getElementById('teamName').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('addTeam').click();});
 document.getElementById('resetScore').addEventListener('click',()=>{if(!teams.some(t=>t.pts))return;const old=snap(teams);teams.forEach(t=>t.pts=0);renderTeams();undoBar('점수를 모두 0으로 바꿨어요.',()=>{old.forEach(o=>{const t=teams.find(x=>x.name===o.name);if(t)t.pts+=o.pts;});renderTeams();});});
 function renderTeams(){
+  teams.forEach((t,i)=>{if(!teamColors.includes(t.color))t.color=teamColors[i%teamColors.length];}); /* 백업·다른 창에서 온 색은 정해진 색만 */
   teamsEl.innerHTML='';
   const max=teams.length?Math.max(...teams.map(t=>t.pts)):0;
   teams.forEach((t,i)=>{
@@ -2474,7 +2483,6 @@ const ladColors=['#FF5E5B','#3D8BFD','#2EC4A0','#8B5CF6','#FFB627','#F77FBE','#5
 let lad={tops:[],bots:[],rungs:[],cols:0,levels:8,W:900,H:430,mx:52,topY:60,botY:366};
 /* 사다리 참가자 입력은 사다리 전용 — 학급 명단(roster)을 덮어쓰지 않음 */
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function trunc(s){return s&&s.length>5?s.slice(0,5)+'…':(s||'');}
 function colX(c){const gap=(lad.W-2*lad.mx)/(lad.cols-1);return lad.mx+gap*c;}
 function levelY(lv){const gap=(lad.botY-lad.topY)/lad.levels;return lad.topY+gap*(lv+0.5);}
 document.getElementById('ladderMake').addEventListener('click',buildLadder);
@@ -2827,7 +2835,6 @@ document.getElementById('unitVal').addEventListener('input',calcUnit);
 fillUnitSelects();
 
 /* 숙제 체크 */
-const isArr=Array.isArray,isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
 let todos=store.get('todos',[],v=>isArr(v)&&v.every(x=>isObj(x)&&typeof x.t==='string'));
 function saveTodos(){store.set('todos',todos);}
 function renderTodos(){
@@ -3104,7 +3111,8 @@ document.getElementById('groupToScore').addEventListener('click',()=>{
 });
 
 /* ---------- 투표 · 설문 ---------- */
-let vote=store.get('vote',null,v=>isObj(v)&&isArr(v.opts)&&v.opts.every(o=>isObj(o)&&typeof o.c==='number')),voteModeV='ox';
+function voteGet(){const v=store.get('vote',null,v=>isObj(v)&&isArr(v.opts)&&v.opts.length>0&&v.opts.every(o=>isObj(o)&&typeof o.t==='string'&&Number.isFinite(o.c)));return v&&{q:typeof v.q==='string'?v.q:'',opts:v.opts.slice(0,8).map(o=>({t:o.t,c:Math.max(0,Math.floor(o.c))})),hide:!!v.hide};} /* 백업·다른 창에서 온 값: 보기는 글, 표는 수만 */
+let vote=voteGet(),voteModeV='ox';
 const voteArea=document.getElementById('voteArea'),voteList=document.getElementById('voteList');
 document.getElementById('voteMode').addEventListener('click',e=>{
   if(!e.target.dataset.v)return;
@@ -3168,7 +3176,8 @@ renderVote();
 
 /* ---------- 칭찬 스티커판 ---------- */
 const rosterD=document.getElementById('rosterD');
-let praise=store.get('praise',{},isObj);for(const k in praise)praise[k]=Math.max(0,Math.floor(+praise[k])||0); /* 백업에서 온 값은 숫자만 */
+function praiseGet(){const o=store.get('praise',{},isObj),r=Object.create(null);for(const k in o)r[k]=Math.min(99999,Math.max(0,Math.floor(+o[k])||0));return r;} /* 백업·다른 창에서 온 값은 숫자만 */
+let praise=praiseGet();
 const praiseGrid=document.getElementById('praiseGrid');
 let praiseNames=[];
 function renderPraise(){
@@ -3188,7 +3197,7 @@ praiseGrid.addEventListener('click',e=>{
 });
 document.getElementById('praiseShow').addEventListener('click',()=>{const l=parse(rosterD.value),old=roster.slice();if(l.length&&l.join('\n')!==sharedRoster()){setRoster(l);if(old.length)undoBar(`우리 반 명단을 ${l.length}명으로 저장했어요.`+renNote(),()=>setRoster(old));}else renderPraise();});
 document.getElementById('praiseResetAll').addEventListener('click',async()=>{
-  if(await ask('모든 친구의 스티커를 0개로 되돌릴까요?')){const old=praise;praise={};store.set('praise',praise);renderPraise();undoBar('스티커를 모두 0개로 바꿨어요.',()=>{praise=old;store.set('praise',praise);renderPraise();});}
+  if(await ask('모든 친구의 스티커를 0개로 되돌릴까요?')){const old=praise;praise=Object.create(null);store.set('praise',praise);renderPraise();undoBar('스티커를 모두 0개로 바꿨어요.',()=>{praise=old;store.set('praise',praise);renderPraise();});}
 });
 
 /* ---------- 빙고판 ---------- */
@@ -3846,7 +3855,7 @@ const _startHome=store.get('home',true)||store.get('day','')!==_today0();store.s
   const r=store.get('roster',null,v=>isArr(v)&&v.every(x=>typeof x==='string'));
   if(r&&r.length){roster=r;rosterChanged();}
   pickInfo();
-  const tm=store.get('teams',null,v=>isArr(v)&&v.every(x=>isObj(x)&&typeof x.pts==='number'));
+  const tm=store.get('teams',null,teamsOk);
   if(tm&&tm.length){teams=tm;renderTeams();}
   const lb=store.get('ladderBot','');if(lb)ladderBot.value=lb;
   const bt=store.get('boardText','');if(bt){boardInput.value=bt;fitBoard();}
@@ -4149,13 +4158,15 @@ $id('setYes').addEventListener('click',()=>{
 });
 $id('gradSet').addEventListener('click',()=>openSet(false));$id('badge').addEventListener('click',()=>openSet(false));
 $id('bkMake').addEventListener('click',async()=>{
-  const o={};try{for(const k of Object.keys(localStorage))if(k.startsWith('m65_'))o[k.slice(4)]=localStorage.getItem(k);}catch(e){$id('bkMsg').textContent='이 브라우저는 저장이 막혀 있어 백업을 만들 수 없어요.';return;}
+  const o=store.all();if(!Object.keys(o).length){$id('bkMsg').textContent='아직 저장된 내용이 없어 백업을 만들 수 없어요.';return;}
   $id('bkText').value=JSON.stringify({classroom:1,data:o});$id('bkText').select();
   try{await navigator.clipboard.writeText($id('bkText').value);$id('bkMsg').textContent='복사했어요.';}catch(e){$id('bkMsg').textContent='위 글을 길게 눌러(또는 Ctrl+C) 직접 복사해 주세요.';}
 });
+/* 백업에서 받아들이는 저장 키 (apply4.py 가 코드의 저장 키와 대조해 빠진 것을 덧붙임) */
+const BK_KEYS='roster,seat,praise,teams,vote,jar,lunch,lunch27,lunch29,todos,ddays,gradTexts,gradText,gradFold,cfg,lv,seen,tab,home,day,navFold,boardText,boardColorIdx,ladderBot,graph,meals,mealAl,drawn,drawBg,groups,bingo,focusText,timer,pomoSet,sig,zoom,zoomMig3,absent,tt,duty,memo,seqText,qb,choText,sortText,speakText,metro,calcTab'.split(',');
 function finish(msg){store.lock=true;ask(msg,{only:true}).then(()=>location.reload());}
 $id('bkFile').addEventListener('click',async()=>{
-  const o={};try{for(const k of Object.keys(localStorage))if(k.startsWith('m65_'))o[k.slice(4)]=localStorage.getItem(k);}catch(e){$id('bkMsg').textContent='이 브라우저는 저장이 막혀 있어 백업을 만들 수 없어요.';return;}
+  const o=store.all();if(!Object.keys(o).length){$id('bkMsg').textContent='아직 저장된 내용이 없어 백업을 만들 수 없어요.';return;}
   const b=new Blob([JSON.stringify({classroom:1,data:o})],{type:'application/json'}),fn='classroom-backup-'+lToday().replace(/-/g,'')+'.json';
   try{if(_dl){await _dl.save({filename:fn,data:b});}else{const a=document.createElement('a');a.download=fn;a.href=URL.createObjectURL(b);document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);}
     $id('bkMsg').textContent='백업 파일('+fn+')을 저장했어요. 학생 이름이 들어 있으니 다른 사람에게 보내지 마세요. 공용 컴퓨터라면 옮긴 뒤 내려받기 폴더에서 지워 주세요.';}catch(e){$id('bkMsg').textContent='파일로 저장하지 못했어요. [백업 만들어 복사]를 써 주세요.';}
@@ -4164,7 +4175,7 @@ $id('bkOpen').addEventListener('click',()=>$id('bkPick').click());
 $id('bkPick').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>6e6){$id('bkMsg').textContent='파일이 너무 커요. 백업 파일이 맞는지 확인해 주세요.';return;}
   try{$id('bkText').value=await f.text();}catch(_){$id('bkMsg').textContent='파일을 읽지 못했어요.';return;}$id('bkLoad').click();});
 $id('bkLoad').addEventListener('click',async()=>{
-  let d;try{const j=JSON.parse($id('bkText').value.trim());if(j.classroom!==1)throw 0;d=Object.entries(j.data).filter(([k,v])=>/^[A-Za-z0-9]{1,20}$/.test(k)&&typeof v==='string');d.forEach(x=>JSON.parse(x[1]));if(!d.length)throw 0;}catch(e){$id('bkMsg').textContent='백업 글이 올바르지 않아요. 처음부터 끝까지 붙여 넣었는지 확인해 주세요.';return;}
+  let d;try{const j=JSON.parse($id('bkText').value.trim());if(j.classroom!==1)throw 0;if(!isObj(j.data))throw 0;d=Object.entries(j.data).filter(([k,v])=>BK_KEYS.includes(k)&&typeof v==='string'&&v.length<=3e6);d.forEach(x=>JSON.parse(x[1]));if(!d.some(x=>x[0]==='cfg'||x[0]==='roster'))throw 1;const ro=d.find(x=>x[0]==='roster');if(ro){const l=JSON.parse(ro[1]);if(!isArr(l)||l.length>200||!l.every(x=>typeof x==='string'&&x.length<=100))throw 0;}}catch(e){$id('bkMsg').textContent=e===1?'이 백업에는 우리 반 설정도 명단도 없어서 불러오지 않았어요. 지금 내용은 그대로예요.':'백업 글이 올바르지 않아요. 처음부터 끝까지 붙여 넣었는지 확인해 주세요.';return;}
   if(!await ask('지금 이 브라우저에 저장된 내용을 백업 내용으로 바꿀까요?'))return;
   const wipe=()=>Object.keys(localStorage).filter(k=>k.startsWith('m65_')).forEach(k=>localStorage.removeItem(k));let keep=[];
   try{keep=Object.keys(localStorage).filter(k=>k.startsWith('m65_')).map(k=>[k,localStorage.getItem(k)]);wipe();d.forEach(([k,v])=>localStorage.setItem('m65_'+k,v));}catch(e){try{wipe();keep.forEach(([k,v])=>localStorage.setItem(k,v));}catch(_){}$id('bkMsg').textContent='이 브라우저에는 저장할 수 없어요. 원래 내용은 그대로 두었어요.';return;}
@@ -4305,29 +4316,38 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
 /* ========== 같은 브라우저의 여러 창: 다른 창에서 바뀐 기록을 바로 이어받아 덮어쓰지 않게 함 ========== */
 const SYNC={
   roster:()=>{roster=store.get('roster',[],v=>isArr(v)&&v.every(x=>typeof x==='string'));rosterChanged();pickInfo();},
-  drawn:()=>{drawn=store.get('drawn',[],isArr);pickInfo();},
+  drawn:()=>{drawn=store.get('drawn',[],v=>isArr(v)&&v.every(x=>typeof x==='string'));pickInfo();},
   groups:()=>{const g=store.get('groups',null,groupsOk);if(g)renderGroups(g);},
-  teams:()=>{teams=store.get('teams',[],v=>isArr(v)&&v.every(x=>isObj(x)&&typeof x.pts==='number'));const l=store.lock;store.lock=true;renderTeams();store.lock=l;},
-  vote:()=>{vote=store.get('vote',null,v=>isObj(v)&&isArr(v.opts));renderVote();},
-  praise:()=>{praise=store.get('praise',{},isObj);renderPraise();},
+  teams:()=>{teams=store.get('teams',[],teamsOk);const l=store.lock;store.lock=true;renderTeams();store.lock=l;},
+  vote:()=>{vote=voteGet();renderVote();},
+  praise:()=>{praise=praiseGet();renderPraise();},
   seat:seatShow,
   tt:()=>{tt=ttGet();ttDraw();ttHome();},
   duty:()=>{duty=dutyGet();dutyFill();dutyDraw();},
-  memo:()=>{memo=memoGet();memoDraw();},
-  absent:()=>{const a=store.get('absent',null,v=>isObj(v)&&isArr(v.n));absent=a&&a.d===_today0()?a.n:[];rosterChanged();pickInfo();},
-  bingo:()=>{const b=store.get('bingo',null,isObj);if(b){bingo=b;renderBingo();}},
-  todos:()=>{todos=store.get('todos',[],isArr);renderTodos();},
-  ddays:()=>{ddays=store.get('ddays',[],isArr).filter(x=>x&&/^20\d\d-\d\d-\d\d$/.test(x.d));renderDdays();renderGrad();},
+  memo:()=>{memo=memoGet();const ta=$id('memoTa');if(ta.style.display!=='none')ta.value=memo.days[memoV]||'';memoDraw();},
+  absent:()=>{const a=store.get('absent',null,v=>isObj(v)&&isArr(v.n));absent=a&&a.d===_today0()?a.n.filter(x=>typeof x==='string'):[];rosterChanged();pickInfo();},
+  bingo:()=>{const b=store.get('bingo',null,v=>isObj(v)&&[3,4,5,6].includes(v.size)&&isArr(v.cells)&&v.cells.length===v.size*v.size&&v.cells.every(isObj));if(b){bingo=b;renderBingo();}},
+  todos:()=>{todos=store.get('todos',[],v=>isArr(v)&&v.every(x=>isObj(x)&&typeof x.t==='string'));renderTodos();},
+  ddays:()=>{ddays=store.get('ddays',[],v=>isArr(v)&&v.every(x=>isObj(x)&&typeof x.d==='string'&&typeof x.n==='string')).filter(x=>/^20\d\d-\d\d-\d\d$/.test(x.d));renderDdays();renderGrad();},
   jar:()=>{const j=store.get('jar',null,isObj);if(j&&isArr(j.hist)){jar=j;jarStack=[];renderJar(false);}},
-  lunch:()=>{const l=store.get('lunch',null,v=>isObj(v)&&isArr(v.anchors)&&isObj(v.off));if(l){lunch=l;renderLunch();}},
+  lunch:()=>{const l=store.get('lunch',null,v=>isObj(v)&&isArr(v.anchors)&&v.anchors.every(a=>isObj(a)&&typeof a.d==='string')&&isObj(v.off));if(l){if(l.gr!==undefined&&!(isArr(l.gr)&&l.gr.length>=2&&l.gr.length<=8&&l.gr.every(x=>typeof x==='string'&&x)))delete l.gr;lunch=l;lNormalize();renderLunch();}},
   gradTexts:()=>{gradTexts=store.get('gradTexts',{},isObj);renderGrad();},
   meals:()=>{meals=store.get('meals',meals,v=>isObj(v)&&isObj(v.days)&&isObj(v.got));renderMeal();},
+  qb:()=>{$id('qbTa').value=txtGet('qb','');qbParse();qbDraw();},
+  choText:()=>{$id('choTa').value=txtGet('choText','');choParse();choDraw();},
+  sortText:()=>{$id('soTa').value=txtGet('sortText','');soParse();soDraw();},
+  speakText:()=>{$id('spkTa').value=txtGet('speakText','');spkNextI=0;},
+  seqText:()=>{document.getElementById('seqTa').value=txtGet('seqText','');if(tModeV==='seq'&&!tInt&&!seqGoing()){seqLoad();drawClock();}},
+  boardText:()=>{boardInput.value=txtGet('boardText','');fitBoard();},
+  ladderBot:()=>{ladderBot.value=txtGet('ladderBot','');},
+  focusText:()=>{focusText.value=txtGet('focusText','눈은 선생님, 입은 쉿! 🤫');},
+  graph:()=>{const g=store.get('graph',null,v=>isObj(v)&&typeof v.t==='string'&&typeof v.d==='string');if(g){$id('grT').value=g.t;$id('grD').value=g.d;grDraw();}},
   cfg:()=>{if(localStorage.getItem('m65_cfg')==null){store.lock=true;setTimeout(()=>location.reload(),1500);return;}warnBar('다른 창에서 우리 반 설정이 바뀌었어요.',()=>location.reload());}
 };
 addEventListener('storage',e=>{
-  if(!e.key||!e.key.startsWith('m65_')||e.newValue===e.oldValue)return;const k=e.key.slice(4);if(!Object.hasOwn(SYNC,k))return;
-  if(['roster','drawn','groups','teams','vote','praise','seat','bingo','todos','ddays','jar'].includes(k))undoHide(); /* 오래된 되돌리기로 다른 창의 기록을 덮지 않게 */
-  SYNC[k]();
+  if(!e.key||!e.key.startsWith('m65_')||e.newValue===e.oldValue)return;const k=e.key.slice(4);if(!Object.prototype.hasOwnProperty.call(SYNC,k))return;
+  if(['roster','drawn','groups','teams','vote','praise','seat','bingo','todos','ddays','jar','tt','lunch','graph'].includes(k))undoHide(); /* 오래된 되돌리기로 다른 창의 기록을 덮지 않게 */
+  delete store.mem[k];SYNC[k]();
 });
 setGradFold(!!store.get('gradFold',false));
 if(_startHome)goHome();
@@ -4569,7 +4589,7 @@ function mtStop(){if(mtInt){clearInterval(mtInt);mtInt=null;}$id('mtGo').textCon
 function mtStart(){try{if(!_ac)_ac=new (window.AudioContext||window.webkitAudioContext)();if(_ac.state==='suspended')_ac.resume();}catch(e){undoBar('이 브라우저에서는 소리를 낼 수 없어요.');return;}
   mtNext=_ac.currentTime+.08;mtK=0;$id('mtGo').textContent='멈춤';$id('mtGo').classList.replace('green','red');
   mtInt=setInterval(()=>{const now=_ac.currentTime;if(mtNext<now-.03){const d=60/mtBpm,n=Math.ceil((now-mtNext)/d);mtNext+=n*d;mtK+=n;}while(mtNext<_ac.currentTime+.12){const k=mtK%mtBeats,o=_ac.createOscillator(),g=_ac.createGain();o.connect(g);g.connect(_ac.destination);o.frequency.value=k?1000:1600;g.gain.setValueAtTime(.5,mtNext);g.gain.exponentialRampToValueAtTime(.001,mtNext+.06);o.start(mtNext);o.stop(mtNext+.07);
-    setTimeout(()=>{if(mtInt)mtDraw(k);},Math.max(0,(mtNext-_ac.currentTime)*1000));mtNext+=60/mtBpm;mtK++;}},25);}
+    setTimeout(()=>{if(mtInt)mtDraw(k);},Math.max(0,(mtNext-_ac.currentTime)*1000));mtNext+=60/mtBpm;mtK++;}},25);wake(true);}
 $id('mtGo').addEventListener('click',()=>{if(mtInt)mtStop();else mtStart();});
 $id('mtR').addEventListener('input',e=>mtSet(+e.target.value));
 document.querySelectorAll('[data-mt]').forEach(b=>b.addEventListener('click',()=>mtSet(mtBpm+ +b.dataset.mt)));
