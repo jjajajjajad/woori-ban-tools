@@ -662,6 +662,43 @@
   /* ===== 메뉴 정리 ===== */
   .tab.gone,.tab.mem{display:none!important;} .tab.grp.on{background:var(--blue);color:#fff;}
   .seg.calcseg{display:flex;width:fit-content;max-width:100%;margin:0 auto 14px;flex-wrap:wrap;}
+  /* ===== 6차(merge3): 새 도구를 TV 뒷자리에서도 읽히게 ===== */
+  /* 여러 명 뽑기: 글씨 크기는 여기 한 곳에서만 정함 (JS는 .pk2=2~3명, .pk4=4명 이상 표시만 붙임) */
+  #pickStage.winner.pk4{font-size:clamp(34px,9vw,76px);line-height:1.3;}
+  #pickStage.winner.pk2{font-size:clamp(38px,10vw,92px);line-height:1.25;}
+  #pickStage .pw{display:inline-block;margin:0 .2em;}
+  /* 체크 상자 줄과 접힌 메뉴 제목: 손가락으로 누를 수 있게 */
+  #pick label.row,#tt label.row,#duty label.row,#speak label.row{min-height:calc(46px / var(--z,1));} #pick label.row input[type=checkbox],#tt label.row input[type=checkbox],#duty label.row input[type=checkbox],#speak label.row input[type=checkbox]{width:24px!important;height:24px;}
+  #lunch summary{padding:calc(12px / var(--z,1)) 0;}
+  .abschips{padding:5px;} .abschip{min-height:46px;}
+  .qba.ox{font-family:'Jua',sans-serif;}
+  #timer.run #seqTa,#timer.run #tSeq>.hint{display:none!important;}
+  #unitOut{margin-top:16px;} #bkEdit .bkgrid{width:max(204px,calc(196px / var(--z,1)));}
+  @media (min-width:1000px){
+    #pickLeft{font-size:21px;} #voteSum{font-size:25px!important;} #soMsg{font-size:26px!important;} #seatHint{font-size:20px;}
+    .solist:has(.socard:nth-child(7)){display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-rows:repeat(4,auto);gap:10px 14px;}
+    .solist:has(.socard:nth-child(9)){grid-template-rows:repeat(5,auto);} .solist:has(.socard:nth-child(11)){grid-template-rows:repeat(6,auto);}
+    /* 카드 글씨 키우기는 여러 줄 배치(:has)가 되는 브라우저에서만: 안 되는 곳에서 한 줄로 길어져 화면을 넘지 않게 */
+    @supports selector(:has(a)){.socard{font-size:32px;line-height:1.25;padding:9px 14px;word-break:keep-all;}}
+    .sochip{font-size:28px;padding:7px 14px;} .sobin h3{font-size:28px;}
+    .sobins:has(.sobin:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr));} .sobins:has(.sobin:nth-child(5)) .sobin{min-height:118px;}
+    #duty .side{grid-template-columns:190px minmax(0,1fr);} .dutygrid{gap:8px;} .dutycard{display:flex;flex-direction:column;}
+    .dutycard .dr{font-size:25px;line-height:1.18;padding:4px 5px;} .dutycard .dn2{font-size:36px;padding:4px;line-height:1.2;margin:auto 0;}
+    .tttab input[type=time]{font-size:21px;padding:8px 2px;} .homett .ttp i{font-size:.86em;}
+    .lcell .dn{font-size:22px;} .bkv h3{font-size:25px;} .bkgrid i{font-size:27px;} #bkNote{font-size:22px;}
+    /* 작은 화면·투영기에서 화면 배율이 1보다 작아져도 누르는 곳은 실제 44px 이상 */
+    body.autofit :is(#pick,#seat,#tt,#vote,#timer,#lunch,#qboard,#cho,#sortb,#blocks,#speak,#metro,#duty,#memo,#factors,#geo,#ratio,#unit,#speed) :is(.btn,.seg button,select,input:not([type=checkbox]):not([type=range])){min-height:calc(44.5px / var(--z,1));}
+    /* 보기가 7개 이상인 투표는 두 줄로 (표 수 칸은 두 자리·세 자리 수가 [−1] 단추에 닿지 않는 너비) */
+    #voteList:has(.voteopt:nth-child(7)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 34px;} #voteList:has(.voteopt:nth-child(7)) .voteopt{grid-template-columns:260px minmax(0,1fr) 80px auto;}
+  }
+  @media (min-width:1200px){body.autofit .gbtn,body.autofit button.badge{min-height:calc(44.5px / var(--z,1));min-width:calc(44.5px / var(--z,1));}}
+  @media (min-width:1000px) and (max-width:1199px){#voteList:has(.voteopt:nth-child(7)) .voteopt{grid-template-columns:186px minmax(0,1fr) 58px auto;} #voteList:has(.voteopt:nth-child(7)) .vbtn{font-size:24px;padding:8px 4px;} #voteList:has(.voteopt:nth-child(7)) .votecnt{font-size:38px;}
+    .tttab{border-spacing:4px;} .tttab tr>*:nth-child(2){width:128px;} .tttab input[type=time]{font-size:17px;} .tttab input[type=text]{font-size:16.5px;letter-spacing:-1px;padding:9px 0;}}
+  @media (max-width:760px){
+    /* 휴대폰: 시간표는 옆으로 밀어서 보기 (과목·시각이 잘리지 않게) */
+    .tttab{min-width:780px;} .tttab input{min-height:44px;} .tttab tr>*:nth-child(2){width:146px;} .tttab th:first-child{width:44px;position:sticky;left:0;background:#fff;z-index:1;}
+    :is(#pick,#seat,#tt,#vote,#timer,#lunch,#qboard,#cho,#sortb,#blocks,#speak,#metro,#duty,#memo,#factors,#geo,#ratio,#unit,#speed,#absDlg) :is(.btn,.seg button){min-height:44px;min-width:44px;}
+  }
 </style>
 </head>
 <body>
@@ -2138,8 +2175,8 @@ document.getElementById('pickBtn').addEventListener('click',()=>{
     if(++i>=spins){
       clearInterval(tick);pickSpinning=false;
       const k=Math.max(1,Math.min(+document.getElementById('pickN').value||1,pool.length)),wins=sajaShuffle2(pool.slice()).slice(0,k);
-      pickStage.className='big winner';pickStage.style.fontSize=k>3?'calc(clamp(40px,9vw,112px)*.55)':k>1?'calc(clamp(40px,9vw,112px)*.72)':'';
-      pickStage.innerHTML=k>1?wins.map(esc).join(' · '):'<small class="spark">✨</small> '+esc(wins[0])+' <small class="spark">✨</small>';
+      pickStage.className='big winner'+(k>3?' pk4':k>1?' pk2':'');pickStage.style.fontSize='';
+      pickStage.innerHTML=k>1?wins.map(n=>`<span class="pw">${esc(n)}</span>`).join(' '):'<small class="spark">✨</small> '+esc(wins[0])+' <small class="spark">✨</small>';
       if(noRep){drawn.push(...wins);store.set('drawn',drawn);}
       pickInfo();
     }
@@ -4529,7 +4566,7 @@ $id('soCheck').addEventListener('click',()=>{soChk=true;soSel=-1;soDraw();let ok
 $id('soShuf').addEventListener('click',()=>{soParse();soDraw();$id('soMsg').textContent='';applyZoom();});
 $id('soEdit').addEventListener('click',()=>editTog('soEdit','soTa','✏️ 내용 넣기',()=>{soParse();soDraw();$id('soMsg').textContent=so.mode==='order'?'두 카드를 차례로 누르면 자리가 바뀌어요.':'카드를 누른 다음, 넣을 칸을 눌러 주세요.';if(soNote)$id('soMsg').textContent='⚠️ '+soNote.trim();}));
 $id('soTa').addEventListener('input',e=>store.set('sortText',e.target.value.slice(0,3000)));
-$id('soTa').value=txtGet('sortText','');soParse();soDraw();$id('soMsg').textContent='두 카드를 차례로 누르면 자리가 바뀌어요.';
+$id('soTa').value=txtGet('sortText','');soParse();soDraw();$id('soMsg').textContent=so.mode==='order'?'두 카드를 차례로 누르면 자리가 바뀌어요.':'카드를 누른 다음, 넣을 칸을 눌러 주세요.';
 /* ---------- 쌓기나무 ---------- */
 let bkH=[];const BK=4;
 function bkFaces(){const A=44,P=(c,r,z)=>[(c-r)*A*.9,(c+r)*A*.5-z*A],F=[];
@@ -4637,6 +4674,8 @@ grpSync();
       else if(tab||undo||box){t=document.querySelector('.panel.on h2');if(t)t.tabIndex=-1;}
       if(t)t.focus({preventScroll:true});},30);},true);
 })();
+/* 활동 순서 타이머: 도는 동안에는 입력 칸과 도움말을 접어 시계와 순서를 크게 (스스로 끝났을 때도 다시 펼침) */
+{const r=()=>{const t=$id('timer'),on=tModeV==='seq'&&tInt!==null;if(t.classList.contains('run')!==on){t.classList.toggle('run',on);applyZoom();}};['tStart','tPause','tReset','tMode'].forEach(i=>$id(i).addEventListener('click',()=>setTimeout(r,0)));if(typeof stopTimer==='function'){const s0=stopTimer;stopTimer=function(){const v=s0.apply(this,arguments);setTimeout(r,0);return v;};}}
 </script>
 </body>
 </html>
