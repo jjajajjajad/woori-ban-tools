@@ -587,7 +587,7 @@
     body.autofit.navfolded:not(.home) .navfold{position:static;}
     body.autofit.navfolded:not(.home) .card{padding:14px 22px 16px;}
     body.autofit.navfolded:not(.home) .card>h2{margin-bottom:12px;text-align:left;padding-right:calc(214px * var(--fk,1) / var(--z,1) + 110px);line-height:1.35;min-height:calc(66px * var(--fk,1) / var(--z,1));}
-    body.autofit.navfolded:not(.home) #undoBar{zoom:var(--uz,var(--z,1));top:calc(12px / var(--uz,var(--z,1)));bottom:auto;padding:4px 8px 4px 14px;left:calc(20px / var(--uz,var(--z,1)));transform:none;max-width:calc((100vw - 214px * var(--fk,1) - 150px * var(--z,1) - 60px) / var(--uz,var(--z,1)) - var(--cw,0px));} /* 왼쪽 위 제목 줄에 둠: [☰ 메뉴] 버튼과 타이머 칩(--cw)을 가리지 않게 */
+    body.autofit.navfolded:not(.home) #undoBar{zoom:var(--uz,var(--z,1));top:calc(12px / var(--uz,var(--z,1)));bottom:auto;padding:4px 8px 4px 14px;left:calc(var(--ux,20px) / var(--uz,var(--z,1)));transform:none;max-width:calc((100vw - 214px * var(--fk,1) - 150px * var(--z,1) - 40px - var(--ux,20px)) / var(--uz,var(--z,1)) - var(--cw,0px));} /* 왼쪽 위 제목 줄에 둠: [☰ 메뉴] 버튼과 타이머 칩(--cw)을 가리지 않게 */
     body.autofit.navfolded:not(.home) .card>.sub:not(#mealSchool){display:none;}
     /* 명단 칸은 좁게, 결과는 넓고 크게 */
     #pick .side,#group .side,#seat .side,#order .side{grid-template-columns:190px minmax(0,1fr);}
@@ -1979,7 +1979,9 @@ function undoBar(msg,fn){
   document.getElementById('undoMsg').textContent=msg;u.style.display=fn?'':'none';u.onclick=()=>{undoHide();fn();};
   b.classList.add('on');undoFit();_udT=setTimeout(undoHide,fn?20000:4000);
 }
-function undoFit(){const c=document.getElementById('tChip'),R=document.documentElement,uz=parseFloat(R.style.getPropertyValue('--uz'))||1;R.style.setProperty('--cw',(c&&c.classList.contains('on')?Math.ceil(c.getBoundingClientRect().width/uz)+14:0)+'px');}
+function undoFit(){const c=document.getElementById('tChip'),R=document.documentElement,uz=parseFloat(R.style.getPropertyValue('--uz'))||1;
+  {let x=20;try{const h=document.querySelector('.panel.on h2');if(h&&document.body.classList.contains('navfolded')&&!document.body.classList.contains('home')){const r=document.createRange();r.selectNodeContents(h);const b=r.getBoundingClientRect(),z=parseFloat(R.style.getPropertyValue('--z'))||1,fk=parseFloat(R.style.getPropertyValue('--fk'))||1,e=Math.ceil(b.right)+18;if(b.width>0&&b.top<innerHeight*.2&&innerWidth-214*fk-150*z-40-e>=Math.max(380,innerWidth*.3))x=e;}}catch(_){}R.style.setProperty('--ux',x+'px');}
+  R.style.setProperty('--cw',(c&&c.classList.contains('on')?Math.ceil(c.getBoundingClientRect().width/uz)+14:0)+'px');}
 function undoHide(){clearTimeout(_udT);document.getElementById('undoBar').classList.remove('on');}
 document.getElementById('undoX').addEventListener('click',undoHide);
 /* '이에요/예요'를 끝소리에 맞게. 분수는 '4분의 3'처럼 분자가 끝소리 */
@@ -2144,11 +2146,12 @@ function renameAll(a,b){
   const g=store.get('groups',null,groupsOk);if(g&&g.some(x=>x.includes(a))){const n=g.map(x=>x.map(y=>y===a?b:y));store.set('groups',n);renderGroups(n);}
   if(drawn.includes(a)){drawn=drawn.map(x=>x===a?b:x);store.set('drawn',drawn);}
   if(absent.includes(a)){absent=absent.map(x=>x===a?b:x);store.set('absent',{d:_today0(),n:absent});}
+  if(duty.ord.includes(a)&&!duty.ord.includes(b)){duty.ord=duty.ord.map(x=>x===a?b:x);store.set('duty',duty);}
   if(_dP&&!duty.names.length)_dP.L=_dP.L.map(x=>x===a?b:x); /* 1인 1역: 직전 명단 기억(dutyKeep)의 이름도 바꿔 배정이 그대로 */
   _renNote=` '${a}' → '${b}': 스티커·자리 기록도 옮겼어요.`;
   }catch(e){}
 }
-var _renNote='';function renNote(){const t=_renNote;_renNote='';return t;}
+var _renNote='';function renNote(){let t=_renNote;_renNote='';try{const st=store.get('seat',null,v=>isObj(v)&&isArr(v.arr));if(st){const A=st.arr.filter(Boolean);if(A.length&&(A.some(x=>!roster.includes(x))||roster.some(x=>!A.includes(x))))t+=' 자리표는 자리바꾸기의 [👥 명단과 맞추기]를 눌러야 바뀌어요.';}}catch(e){}return t;}
 /* 오늘 결석: 당일에만 적용, 이름뽑기·모둠·순서·돌림판·사다리에서 함께 빠짐 (자리·스티커판은 그대로) */
 let absent=(a=>a&&a.d===_today0()?a.n.filter(x=>typeof x==='string'):[])(store.get('absent',null,v=>!!v&&Array.isArray(v.n)));
 function _today0(){const n=new Date(),p=x=>String(x).padStart(2,'0');return n.getFullYear()+'-'+p(n.getMonth()+1)+'-'+p(n.getDate());}
@@ -2267,6 +2270,7 @@ function timerChip(){
 }
 document.getElementById('tChip').addEventListener('click',()=>{document.body.classList.remove('home');setFold(false);[...tabs].find(t=>t.dataset.p==='timer').click();});
 function setFromInputs(){
+  if((parseInt(document.getElementById('tMin').value)||0)>99)undoBar('타이머는 99분까지 맞출 수 있어요. 더 길게 재려면 [이 시각까지 시작]을 써 주세요.');
   const m=Math.min(99,Math.max(0,parseInt(document.getElementById('tMin').value)||0));
   const s=Math.min(59,Math.max(0,parseInt(document.getElementById('tSec').value)||0));
   document.getElementById('tMin').value=m;document.getElementById('tSec').value=s;
@@ -2667,7 +2671,7 @@ function paintBg(){ /* 배경(줄·모눈)은 별도 캔버스 → CSS 배경으
 }
 function clearDraw(){dctx.clearRect(0,0,DW,DH);}
 document.getElementById('drawBg').addEventListener('change',paintBg);
-document.getElementById('eraser').addEventListener('click',e=>{erasing=true;document.querySelectorAll('#swatches .swatch').forEach(x=>x.classList.remove('on'));e.currentTarget.classList.replace('ghost','dark');e.currentTarget.setAttribute('aria-pressed','true');});
+document.getElementById('eraser').addEventListener('click',e=>{if(erasing){const i=drawPalette.indexOf(drawColor),w=document.querySelectorAll('#swatches .swatch')[i<0?0:i];if(w)w.click();return;}erasing=true;document.querySelectorAll('#swatches .swatch').forEach(x=>x.classList.remove('on'));e.currentTarget.classList.replace('ghost','dark');e.currentTarget.setAttribute('aria-pressed','true');});
 document.getElementById('clearDraw').addEventListener('click',async()=>{const o=document.createElement('canvas');o.width=dcv.width;o.height=dcv.height;o.getContext('2d').drawImage(dcv,0,0);clearDraw();undoBar('그림을 모두 지웠어요.',()=>dctx.drawImage(o,0,0,DW,DH));});
 document.getElementById('saveDraw').addEventListener('click',()=>{ /* 배경+그림 합쳐서 저장 */
   const o=document.createElement('canvas');o.width=dcv.width;o.height=dcv.height;const oc=o.getContext('2d');
@@ -4227,9 +4231,10 @@ function openSet(first){
   mealPick=cfg.school;$id('cfMeal').checked=cfg.meal;$id('cfSchool').value='';$id('cfSchoolList').innerHTML='';mealFindN++;mealPickShow();
   $id('bkText').value='';$id('bkMsg').textContent='';
   $id('cfTools').innerHTML=[...tabs].filter(t=>t.dataset.p!=='meal'&&!t.classList.contains('gone')).map(t=>`<label class="tk"><input type="checkbox" id="tk_${t.dataset.p}" data-p="${t.dataset.p}"${cfg.hide.includes(t.dataset.p)?'':' checked'}> ${t.textContent}</label>`).join('');
-  setDlg.showModal();setDlg.scrollTop=0;
+  setDlg.showModal();setDlg.scrollTop=0;_setS=setSnap();
 }
-const setKeep=async()=>rosterParse($id('cfRoster').value).join()===roster.join()||await ask('학생 명단을 아직 저장하지 않았어요. 저장하지 않고 닫을까요?');
+let _setS='';const setSnap=()=>[...setDlg.querySelectorAll('input,select,textarea')].filter(e=>e.type!=='file'&&!['bkText','cfSchool','cfArea'].includes(e.id)).map(e=>e.type==='checkbox'||e.type==='radio'?(e.checked?1:0):e.id==='cfRoster'?rosterParse(e.value).join():e.value).join('\u0001')+JSON.stringify(mealPick||0);
+const setKeep=async()=>rosterParse($id('cfRoster').value).join()!==roster.join()?await ask('학생 명단을 아직 저장하지 않았어요. 저장하지 않고 닫을까요?'):setSnap()===_setS||await ask('바꾼 설정을 아직 저장하지 않았어요. 저장하지 않고 닫을까요?');
 $id('setNo').addEventListener('click',async()=>{if(await setKeep())setDlg.close();});
 setDlg.addEventListener('cancel',async e=>{if(e.target!==setDlg)return;const v=$id('cfRoster').value;
   if(!e.cancelable){if(rosterParse(v).join()!==roster.join())undoBar('명단을 저장하지 않고 닫았어요.',()=>{openSet(false);$id('cfRoster').value=v;});return;} /* Esc를 거듭 누르면 브라우저가 막지 못하게 함 */
@@ -4270,7 +4275,7 @@ $id('rsBackup').addEventListener('click',()=>$id('bkFile').click());
 new MutationObserver(()=>{$id('rsMsg').textContent=$id('bkMsg').textContent;}).observe($id('bkMsg'),{childList:true,characterData:true,subtree:true});
 $id('bkPick').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>6e6){$id('bkMsg').textContent='파일이 너무 커요. 백업 파일이 맞는지 확인해 주세요.';return;}
   try{$id('bkText').value=await f.text();}catch(_){$id('bkMsg').textContent='파일을 읽지 못했어요.';return;}$id('bkLoad').click();});
-$id('bkLoad').addEventListener('click',async()=>{
+$id('bkLoad').addEventListener('click',async()=>{$id('bkMsg').textContent='';
   let d;try{const j=JSON.parse($id('bkText').value.trim());if(j.classroom!==1)throw 0;if(!isObj(j.data))throw 0;d=Object.entries(j.data).filter(([k,v])=>BK_KEYS.includes(k)&&typeof v==='string'&&v.length<=3e6);d.forEach(x=>JSON.parse(x[1]));if(!d.some(x=>x[0]==='cfg'||x[0]==='roster'))throw 1;const ro=d.find(x=>x[0]==='roster');if(ro){const l=JSON.parse(ro[1]);if(!isArr(l)||l.length>200||!l.every(x=>typeof x==='string'&&x.length<=100))throw 0;}}catch(e){$id('bkMsg').textContent=e===1?'이 백업에는 우리 반 설정도 명단도 없어서 불러오지 않았어요. 지금 내용은 그대로예요.':'백업 글이 올바르지 않아요. 처음부터 끝까지 붙여 넣었는지 확인해 주세요.';return;}
   if(!await ask('지금 이 브라우저에 저장된 내용을 백업 내용으로 바꿀까요?'))return;
   const wipe=()=>Object.keys(localStorage).filter(k=>k.startsWith('m65_')).forEach(k=>localStorage.removeItem(k));let keep=[];
@@ -4521,7 +4526,7 @@ $id('ttNeis').addEventListener('click',async()=>{
     const old=snap(tt),no=[];TT_D.forEach((d,i)=>{if(!g[i].some(Boolean)){no.push(d);g[i]=tt.g[i].slice();}}); /* 공휴일 등 자료가 없는 요일은 넣어 둔 것을 지우지 않음 */
     tt.g=g;ttSave();ttDraw();msg.textContent=`이번 주(${lLabel(mon)}부터) 시간표 ${cnt}칸을 불러왔어요.${no.length?` ${no.join('·')}요일은 이번 주 자료가 없어(공휴일 등) 그대로 두었어요.`:''} 다른 주에는 과목이 다를 수 있어요.`;
     if(old.g.some(r=>r.some(Boolean)))undoBar('시간표를 나이스 자료로 바꿨어요.',()=>{tt=old;ttSave();ttDraw();});
-  }catch(e){msg.textContent='시간표를 불러오지 못했어요. 인터넷 연결을 확인하거나 직접 넣어 주세요.';}
+  }catch(e){msg.textContent=e&&e.neis?'지금은 나이스에서 시간표를 받아 오지 못했어요. 잠시 뒤 다시 누르거나 직접 넣어 주세요.':'시간표를 불러오지 못했어요. 인터넷 연결을 확인하거나 직접 넣어 주세요.';}
   finally{b.disabled=false;}
 });
 ttDraw();ttHome();
@@ -4529,21 +4534,27 @@ ttDraw();ttHome();
 /* ---------- 1인 1역 · 당번 ---------- */
 const thisMon=()=>mealMon(lToday());
 function dutyGet(){const v=store.get('duty',null,isObj)||{};const L=x=>isArr(x)?x.filter(y=>typeof y==='string'&&y).slice(0,60).map(y=>y.slice(0,20)):[];
-  return {roles:L(v.roles),names:L(v.names),sh:Number.isInteger(v.sh)?v.sh:0,auto:v.auto!==false,wk:typeof v.wk==='string'&&lValid(v.wk)?v.wk:thisMon()};}
+  return {roles:L(v.roles),names:L(v.names),ord:isArr(v.ord)?v.ord.filter(y=>typeof y==='string').slice(0,200).map(y=>y.slice(0,20)):[],sh:Number.isInteger(v.sh)?v.sh:0,auto:v.auto!==false,wk:typeof v.wk==='string'&&lValid(v.wk)?v.wk:thisMon()};}
 let duty=dutyGet();
-const dutyList=()=>duty.names.length?duty.names:roster;
 const dutyEff=()=>duty.sh+(duty.auto?Math.round((lDate(thisMon())-lDate(duty.wk))/6048e5):0);
 function dutySave(){store.set('duty',duty);}
 function dutyFill(){$id('dutyRoles').value=duty.roles.join('\n');$id('dutyNames').value=duty.names.join('\n');$id('dutyAuto').checked=duty.auto;}
 /* 명단이나 역할 수가 바뀌어도 지금 맡은 사람은 되도록 그대로 */
 let _dP=null;const dMod=(x,m)=>((x%m)+m)%m;
-function dutyKeep(){const L=dutyList().slice(),M=Math.max(L.length,duty.roles.length),p=_dP;_dP={L,M};if(!p||!p.L.length||!L.length||(p.M===M&&p.L.join('\n')===L.join('\n')))return;
-  const o=dMod(-dutyEff(),p.M);for(let i=0;i<p.M;i++){const x=p.L[(o+i)%p.M],j=x===undefined?-1:L.indexOf(x);if(j<0)continue;duty.sh=-dMod(j-i,M);duty.wk=thisMon();dutySave();return;}}
+/* 우리 반 명단을 쓸 때는 당번 순서(duty.ord)를 따로 둠: 빠진 친구 자리는 비워 두고, 새 친구는 빈자리나 돌아가는 순서의 맨 끝에 넣어 다른 친구의 역할이 바뀌지 않게 */
+function dutyOrd(){let o=duty.ord.slice();const R=[...new Set(roster)],was=o.join('\n'),sh0=duty.sh,wk0=duty.wk;
+  if(!o.some(x=>x&&R.includes(x)))o=R.slice();
+  else{o=o.map(x=>x&&!R.includes(x)?'':x);R.forEach(x=>{if(o.includes(x))return;const h=o.indexOf('');if(h>=0){o[h]=x;return;}const n=o.length;if(n<duty.roles.length||n>=200){o.push(x);return;}
+    const st=dMod(-dutyEff(),n);if(st>0){o.splice(st,0,x);duty.sh=-(st+1);}else{o.push(x);duty.sh=0;}duty.wk=thisMon();});}
+  if(o.join('\n')!==was||duty.sh!==sh0||duty.wk!==wk0){duty.ord=o;dutySave();}return o;}
+const dutyList=()=>duty.names.length?duty.names:dutyOrd();
+function dutyKeep(){const e0=dutyEff(),L=dutyList().slice(),M=Math.max(L.length,duty.roles.length),p=_dP;_dP={L,M};if(!p||!p.L.length||!L.length||(p.M===M&&p.L.join('\n')===L.join('\n')))return;
+  const o=dMod(-e0,p.M);for(let i=0;i<p.M;i++){const x=p.L[(o+i)%p.M],j=!x?-1:L.indexOf(x);if(j<0)continue;duty.sh=-dMod(j-i,M);duty.wk=thisMon();dutySave();return;}}
 function dutyPairs(){const L=dutyList(),n=L.length,m=Math.max(n,duty.roles.length),e=dutyEff(),used=new Set(); /* 역할이 더 많으면 빈자리도 함께 돎 */
-  const pr=duty.roles.map((r,i)=>{const k=dMod(i-e,m);if(k>=n)return [r,''];used.add(k);return [r,L[k]];});return {pr,rest:L.filter((_,k)=>!used.has(k))};}
+  const pr=duty.roles.map((r,i)=>{const k=dMod(i-e,m);if(k>=n)return [r,''];used.add(k);return [r,L[k]];});return {pr,rest:L.filter((x,k)=>x&&!used.has(k))};}
 function dutyDraw(){dutyKeep();const {pr,rest}=dutyPairs(),o=$id('dutyOut');
   o.innerHTML=pr.length?pr.map(([r,n],i)=>`<div class="dutycard"><div class="dr" style="background:${groupColors[i%groupColors.length]};color:${onCol(groupColors[i%groupColors.length])}">${esc(r)}</div><div class="dn2">${n?esc(n):'—'}</div></div>`).join(''):'<p class="hint">왼쪽에 역할을 적어 주세요.</p>';
-  $id('dutyRest').textContent=!pr.length?'':!dutyList().length?'맡을 친구가 없어요. 우리 반 명단을 넣거나 왼쪽에 이름을 적어 주세요.':rest.length?`이번에 쉬는 친구 (${rest.length}명): ${rest.join(', ')}`:'';}
+  $id('dutyRest').textContent=!pr.length?'':!dutyList().some(Boolean)?'맡을 친구가 없어요. 우리 반 명단을 넣거나 왼쪽에 이름을 적어 주세요.':rest.length?`이번에 쉬는 친구 (${rest.length}명): ${rest.join(', ')}`:'';}
 ['dutyRoles','dutyNames'].forEach(id=>$id(id).addEventListener('input',()=>{duty.roles=parse($id('dutyRoles').value).slice(0,60).map(x=>x.slice(0,20));duty.names=parse($id('dutyNames').value).slice(0,60).map(x=>x.slice(0,20));dutySave();dutyDraw();}));
 function dutyTurn(d){duty.sh=dutyEff()+d;duty.wk=thisMon();dutySave();dutyDraw();}
 $id('dutyNext').addEventListener('click',()=>dutyTurn(1));$id('dutyPrev').addEventListener('click',()=>dutyTurn(-1));
